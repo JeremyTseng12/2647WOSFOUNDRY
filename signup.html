@@ -651,8 +651,21 @@
         currentFormId = form.formId;
         document.getElementById("formTitle").innerText = form.title;
 
-        const formattedDeadline = form.deadline.replace("T", " ");
-        const deadlineMs = new Date(form.deadline).getTime();
+        const dObj = new Date(form.deadline);
+        const deadlineMs = dObj.getTime();
+        let formattedDeadline = String(form.deadline);
+        
+        if (!isNaN(deadlineMs)) {
+          const pad = (n) => String(n).padStart(2, "0");
+          const dateStr = `${dObj.getFullYear()}/${pad(dObj.getMonth() + 1)}/${pad(dObj.getDate())} ${pad(dObj.getHours())}:${pad(dObj.getMinutes())}`;
+          // 自動抓取使用者設備的當地時區偏移，顯示為 UTC+8 / UTC-5 等格式
+          const offsetMin = -dObj.getTimezoneOffset();
+          const sign = offsetMin >= 0 ? "+" : "-";
+          const absH = Math.floor(Math.abs(offsetMin) / 60);
+          const absM = Math.abs(offsetMin) % 60;
+          const tzStr = absM > 0 ? `UTC${sign}${absH}:${pad(absM)}` : `UTC${sign}${absH}`;
+          formattedDeadline = `${dateStr} (${tzStr})`;
+        }
         const isExpired =
           form.status === "closed" || (!isNaN(deadlineMs) && Date.now() > deadlineMs);
 
