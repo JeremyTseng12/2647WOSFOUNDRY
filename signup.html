@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>2647 RGN 戰前報名系統</title>
+    <title>2647 RGN 兵工廠報名表單</title>
     <link
       rel="icon"
       type="image/webp"
@@ -275,16 +275,16 @@
           <!-- 1. 遊戲暱稱 -->
           <div class="field">
             <label>1. 遊戲暱稱 <span class="req">*</span></label>
-            <input type="text" id="playerName" placeholder="請輸入遊戲內完整 ID" required />
+            <input type="text" id="playerName" placeholder="請輸入遊戲內暱稱" required />
           </div>
 
           <!-- 2. 出戰戰力數值 (最高 50000) -->
           <div class="field">
-            <label>2. 出戰戰力數值（最高 50,000） <span class="req">*</span></label>
+            <label>2. 戰力（最高 50,000） <span class="req">*</span></label>
             <input
               type="number"
               id="playerPower"
-              placeholder="例：4500（上限 50000）"
+              placeholder="例：4500（上限 50000 / 系統僅會顯示1.5k，請轉換成1500，感恩）"
               required
               min="1"
               max="50000"
@@ -326,7 +326,7 @@
             <input type="text" id="playerNote" placeholder="例：可能晚 10 分鐘進場、需提早下線..." />
           </div>
 
-          <button type="submit" class="btn-submit" id="btnSubmit">送出報名</button>
+          <button type="submit" class="btn-submit" id="btnSubmit">送出</button>
         </form>
 
         <div id="resultBox" class="result-box"></div>
