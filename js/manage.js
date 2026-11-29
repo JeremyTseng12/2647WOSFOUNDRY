@@ -140,14 +140,14 @@ function switchTab(tabName, btnEl) {
   }
 }
 
-// 載入歷史紀錄 (包含軍團 1 / 2 欄位與 7 欄配置)
+// 載入歷史紀錄（軍團 1 與軍團 2 各自獨立列顯示，不合併）
 async function loadHistoryData() {
   const tbody = document.getElementById("historyTableBody");
   tbody.innerHTML = `<tr><td colspan="7" class="text-center">資料載入中...</td></tr>`;
 
   try {
     const response = await fetch(
-      `${GAS_URL}?action=getHistory&includeDeleted=true`
+      `${GAS_URL}?action=getHistory&includeDeleted=true&t=${Date.now()}`
     );
     const result = await response.json();
 
@@ -161,37 +161,26 @@ async function loadHistoryData() {
         return;
       }
 
-      tbody.innerHTML = historyCache
-        .map((item) => {
-          let legionBadge = "";
-          const legionKey = item.activeLegion || item.legion;
+      // 依試算表列號由新到舊獨立列出每一筆紀錄，不合併不同軍團
+      const sortedRows = [...historyCache].sort((a, b) => b.rowIndex - a.rowIndex);
 
-          if (legionKey === "LegionA") {
-            legionBadge =
-              '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff;">🛡️ 軍團 1</span>';
-          } else if (legionKey === "LegionB") {
-            legionBadge =
-              '<span class="status-badge" style="background:rgba(255,85,0,0.15); border:1px solid #ff5500; color:#ff5500;">⚔️ 軍團 2</span>';
-          } else if (item.legions) {
-            const hasA = !!item.legions.LegionA;
-            const hasB = !!item.legions.LegionB;
-            if (hasA && hasB) {
-              legionBadge =
-                '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff; margin-right:4px;">🛡️ 軍團 1</span>' +
-                '<span class="status-badge" style="background:rgba(255,85,0,0.15); border:1px solid #ff5500; color:#ff5500;">⚔️ 軍團 2</span>';
-            } else if (hasA) {
-              legionBadge =
-                '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff;">🛡️ 軍團 1</span>';
-            } else if (hasB) {
-              legionBadge =
-                '<span class="status-badge" style="background:rgba(255,85,0,0.15); border:1px solid #ff5500; color:#ff5500;">⚔️ 軍團 2</span>';
+      tbody.innerHTML = sortedRows
+        .map((item) => {
+          let legionKey = item.activeLegion || item.legion || "";
+
+          // 若舊紀錄未標明 activeLegion，才從 legions 物件判斷單一所屬軍團
+          if (!legionKey && item.legions) {
+            if (item.legions.LegionB && !item.legions.LegionA) {
+              legionKey = "LegionB";
+            } else {
+              legionKey = "LegionA";
             }
           }
 
-          if (!legionBadge) {
-            legionBadge =
-              '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff;">🛡️ 軍團 1</span>';
-          }
+          const legionBadge =
+            legionKey === "LegionB"
+              ? '<span class="status-badge" style="background:rgba(255,85,0,0.15); border:1px solid #ff5500; color:#ff5500;">⚔️ 軍團 2</span>'
+              : '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff;">🛡️ 軍團 1</span>';
 
           return `
             <tr>
