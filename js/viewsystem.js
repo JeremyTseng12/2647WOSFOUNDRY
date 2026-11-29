@@ -4,7 +4,7 @@
    ============================================================ */
 
 const GAS_WEB_APP_URL =
-  "https://script.google.com/macros/s/AKfycbx0sfm-dAwGnet_GbaLF-Mc0hjMrau8qJi06g-WDLSvnoYL1Fy5LTEA312cr6XfjqTz/exec";
+  "https://script.google.com/macros/s/AKfycbwxziUCy_pxs_zgKcP2zML8_51yHpGnFwKcdsPNspfHEFZS3b6JpjEWCwycXoqP34oS/exec";
 
 let historyList = [];
 let currentRecord = null;
