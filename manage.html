@@ -1,107 +1,107 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>2647 RGN 後台管理系統</title>
-    <link rel="stylesheet" href="css/manage.css" />
+    <title>管理後台 - 兵工廠管理系統</title>
+    <link rel="stylesheet" href="https://jeremytseng12.github.io/2647WOSFOUNDRY/css/manage.css" />
+    <link
+      rel="icon"
+      type="image/webp"
+      href="https://jeremytseng12.github.io/2647WOSFOUNDRY/media/foundry.webp"
+    />
   </head>
   <body>
-    <!-- 登入畫面 -->
-    <div id="loginContainer" class="login-container">
+    <!-- 登入驗證畫面 -->
+    <div id="loginOverlay" class="login-container">
       <div class="login-card">
-        <h2>🛡️ 2647 RGN 指揮官後台</h2>
-        <p class="login-subtitle">請輸入管理員帳號與密碼以進入管理中心</p>
-        <form id="adminLoginForm">
-          <div class="form-group">
-            <label for="loginAccount">管理員帳號</label>
-            <input
-              type="text"
-              id="loginAccount"
-              placeholder="請輸入帳號"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="loginPassword">登入密碼</label>
-            <input
-              type="password"
-              id="loginPassword"
-              placeholder="請輸入密碼"
-              required
-            />
-          </div>
-          <button type="submit" id="btnLoginSubmit" class="btn-primary">
-            登入系統
-          </button>
-          <div id="loginErrorMsg" class="error-text"></div>
-        </form>
+        <h2>系統登入</h2>
+        <p class="login-subtitle">請輸入管理員帳號與密碼</p>
+        <div class="form-group">
+          <label>帳號</label>
+          <input
+            type="text"
+            id="loginAccount"
+            placeholder="請輸入帳號"
+            autofocus
+          />
+        </div>
+        <div class="form-group">
+          <label>密碼</label>
+          <input
+            type="password"
+            id="loginPasskey"
+            placeholder="請輸入密碼"
+            onkeydown="if (event.key === 'Enter') handleLogin();"
+          />
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">登入</button>
+        <div id="loginError" class="error-text"></div>
       </div>
     </div>
 
     <!-- 主管理介面 -->
-    <div id="dashboardWrapper" style="display: none">
-      <!-- 頂部導覽列 -->
+    <div id="mainApp" class="app-layout" style="display: none">
+      <!-- 頂部黑色導覽列 -->
       <header class="top-navbar">
-        <div class="nav-brand">🛡️ 2647 RGN 兵工廠管理中心</div>
+        <div class="nav-brand">兵工廠人員分配系統 3.0 - 管理後台</div>
         <div class="nav-user-info">
-          <span id="navUserName"></span>
-          <span id="navUserRole" class="role-tag"></span>
-          <button type="button" id="btnLogout" class="btn-text">登出</button>
+          <span id="userNameDisplay">使用者</span>
+          <span id="userRoleBadge" class="role-tag">管理員</span>
+          <button class="btn-text" onclick="handleLogout()">登出</button>
         </div>
       </header>
 
-      <!-- 次導覽分頁列 -->
+      <!-- 頁籤導覽 -->
       <nav class="sub-nav">
-        <button
-          type="button"
-          class="tab-btn active"
-          data-tab="historyPanel"
-        >
-          📜 分配歷史紀錄
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)">
+          系統總覽
         </button>
-        <button
-          type="button"
-          class="tab-btn"
-          data-tab="formsPanel"
-        >
-          📝 戰前報名與點名管理
+        <button class="tab-btn" onclick="switchTab('history', this)">歷史紀錄</button>
+        <button class="tab-btn" onclick="switchTab('signup', this)">報名表單</button>
+        <button class="tab-btn supreme-only" onclick="switchTab('users', this)">
+          帳號管理
         </button>
-        <button
-          type="button"
-          id="navAccountsBtn"
-          class="tab-btn"
-          data-tab="accountsPanel"
-        >
-          🔑 帳號權限管理
+        <button class="tab-btn supreme-only" onclick="switchTab('config', this)">
+          系統設定
         </button>
-        <a href="distribution.html" class="tab-link">前往分配系統 ↗</a>
+        <a
+          href="https://jeremytseng12.github.io/2647WOSFOUNDRY/distribution"
+          class="tab-link"
+          target="_blank"
+          >返回分配系統 ↗</a
+        >
       </nav>
 
-      <!-- 主內容區 -->
+      <!-- 內容區域 -->
       <main class="content-container">
-        <!-- 總覽統計卡片 -->
-        <section class="stats-grid" style="margin-bottom: 24px; margin-top: 0">
-          <div class="stat-card">
-            <div class="stat-title">有效分配紀錄</div>
-            <div id="statTotalRecords" class="stat-value">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-title">開放中報名表單</div>
-            <div id="statOpenForms" class="stat-value">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-title">系統操作員數</div>
-            <div id="statTotalAdmins" class="stat-value">0</div>
+        <!-- 1. 系統總覽 (Dashboard) -->
+        <section id="tabDashboard" class="tab-panel active">
+          <h3>系統總覽</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-title">分配紀錄總數</div>
+              <div id="statTotalRecords" class="stat-value"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">系統帳號總數</div>
+              <div id="statTotalUsers" class="stat-value"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-title">當前運作狀態</div>
+              <div id="statSystemStatus" class="stat-value status-text-active">
+                讀取資料中...
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- 分頁 1：分配歷史紀錄 -->
-        <section id="historyPanel" class="tab-panel active">
+        <!-- 2. 歷史紀錄管理 -->
+        <section id="tabHistory" class="tab-panel">
           <div class="panel-header">
-            <h3>📜 戰局分配紀錄清單</h3>
-            <button type="button" id="btnRefreshHistory" class="btn-secondary">
-              🔄 重新整理
+            <h3>分配紀錄管理</h3>
+            <button class="btn-secondary" onclick="loadHistoryData()">
+              重新整理
             </button>
           </div>
           <div class="table-responsive">
@@ -109,207 +109,215 @@
               <thead>
                 <tr>
                   <th>列號</th>
-                  <th>更新時間</th>
-                  <th>戰局標題</th>
+                  <th>發布時間</th>
+                  <th>標題</th>
                   <th>軍團</th>
                   <th>發布者</th>
                   <th>狀態</th>
                   <th>操作</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody"></tbody>
+              <tbody id="historyTableBody">
+                <tr>
+                  <td colspan="7" class="text-center">載入中...</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </section>
 
-        <!-- 分頁 2：戰前報名與點名管理 -->
-        <section id="formsPanel" class="tab-panel">
-          <div class="panel-header">
-            <h3>📋 報名場次列表</h3>
-            <div class="panel-actions">
+        <!-- 3. 報名表單管理 (新增分頁) -->
+        <section id="tabSignup" class="tab-panel">
+          <!-- 建立新場次表單 -->
+          <div style="background: var(--bg-sub); border: 1px solid var(--border-color); border-radius: 6px; padding: 20px; margin-bottom: 24px;">
+            <h3 style="margin-bottom: 6px;">建立新報名表單</h3>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
+              表單採用系統固定 6 題格式（暱稱、戰力上限 50000、軍團、出戰確定度、語音、備註），建立後報名頁將自動切換為最新場次。
+            </p>
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>場次標題</label>
+                <input
+                  type="text"
+                  id="newFormTitle"
+                  class="form-control"
+                  placeholder="例：2026/12/06 兵工廠爭奪戰報名"
+                />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>報名截止日期與時間</label>
+                <input
+                  type="datetime-local"
+                  id="newFormDeadline"
+                  class="form-control"
+                />
+              </div>
               <button
                 type="button"
-                id="btnOpenCreateModal"
                 class="btn-primary"
+                style="height: 41px;"
+                onclick="createNewSignupForm()"
               >
-                ＋ 新增報名表單
-              </button>
-              <button
-                type="button"
-                id="btnRefreshForms"
-                class="btn-secondary"
-              >
-                🔄 重新整理
+                建立表單
               </button>
             </div>
           </div>
+
+          <!-- 查看表單填寫情況與截止設定 -->
+          <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+            <h3>查看表單填寫情況</h3>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select
+                id="manageFormSelect"
+                class="form-control"
+                style="width: auto; min-width: 240px;"
+                onchange="loadManageSignupDetails()"
+              ></select>
+              <button type="button" class="btn-secondary" onclick="loadManageSignupDetails()">
+                重新整理
+              </button>
+              <button type="button" class="btn-primary" onclick="copySignupLink()">
+                複製報名連結
+              </button>
+            </div>
+          </div>
+
+          <!-- 截止日期設定列 -->
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--bg-sub); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;">
+            <span style="font-weight: 600; font-size: 13px;">截止日期設定：</span>
+            <input
+              type="datetime-local"
+              id="editFormDeadline"
+              class="form-control"
+              style="width: auto;"
+            />
+            <button type="button" class="btn-secondary" onclick="updateFormDeadline('active')">
+              更新截止時間 / 開放
+            </button>
+            <button type="button" class="btn-danger" style="padding: 8px 14px; font-size: 13px;" onclick="updateFormDeadline('closed')">
+              手動立即截止
+            </button>
+            <span id="manageFormStatusBadge" style="margin-left: auto; font-weight: 600; font-size: 13px;"></span>
+          </div>
+
+          <!-- 填寫統計摘要 -->
+          <div id="manageSignupSummary" style="margin-bottom: 14px; font-size: 14px; color: var(--text-main);"></div>
+
+          <!-- 填寫明細表 -->
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>場次標題</th>
-                  <th>截止時間</th>
-                  <th>有效人數</th>
-                  <th>狀態</th>
-                  <th>操作與連結</th>
+                  <th>報名軍團</th>
+                  <th>遊戲暱稱</th>
+                  <th>戰力數值</th>
+                  <th>出戰確定度</th>
+                  <th>Discord 語音</th>
+                  <th>備註</th>
+                  <th>填寫時間</th>
                 </tr>
               </thead>
-              <tbody id="formsTableBody"></tbody>
+              <tbody id="manageSignupTableBody">
+                <tr>
+                  <td colspan="7" class="text-center">載入中...</td>
+                </tr>
+              </tbody>
             </table>
-          </div>
-
-          <!-- 單一場次報名明細與點名審核區 -->
-          <div
-            id="signupDetailSection"
-            class="signup-detail-box"
-            style="display: none"
-          >
-            <div class="panel-header">
-              <h3 id="signupDetailTitle">📊 表單填寫與出席核對</h3>
-              <button
-                type="button"
-                id="btnRefreshSignups"
-                class="btn-secondary"
-              >
-                🔄 重新整理名單
-              </button>
-            </div>
-
-            <!-- 軍團 1 / 軍團 2 獨立分頁 + 戰前/戰後操作拉桿 -->
-            <div class="review-toolbar">
-              <div class="legion-subtabs">
-                <button
-                  type="button"
-                  id="subtabLegionA"
-                  class="subtab-btn active-legion"
-                >
-                  🛡️ 軍團 1 (<span id="countLegionA">0</span>)
-                </button>
-                <button
-                  type="button"
-                  id="subtabLegionB"
-                  class="subtab-btn"
-                >
-                  ⚔️ 軍團 2 (<span id="countLegionB">0</span>)
-                </button>
-              </div>
-
-              <div class="mode-switch-wrapper">
-                <span id="lblModePre" class="mode-label active-pre">
-                  🛡️ 戰前操作（分配審核）
-                </span>
-                <label class="switch-slider">
-                  <input type="checkbox" id="operationModeToggle" />
-                  <span class="slider-track"></span>
-                </label>
-                <span id="lblModePost" class="mode-label">
-                  ⚔️ 戰後操作（出席點名）
-                </span>
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>遊戲名稱 & 狀態標記</th>
-                    <th>玩家 ID</th>
-                    <th>戰力 / 狀態</th>
-                    <th>備註</th>
-                    <th id="thOperationCol">戰前操作（是否進分配表）</th>
-                  </tr>
-                </thead>
-                <tbody id="signupsTableBody"></tbody>
-              </table>
-            </div>
           </div>
         </section>
 
-        <!-- 分頁 3：帳號權限管理 -->
-        <section id="accountsPanel" class="tab-panel">
+        <!-- 4. 帳號管理 (最高管理員專屬) -->
+        <section id="tabUsers" class="tab-panel supreme-only">
           <div class="panel-header">
-            <h3>➕ 新增管理員帳號</h3>
-          </div>
-          <form id="createAccountForm" class="inline-account-form">
-            <input
-              type="text"
-              id="newAccUser"
-              class="form-control"
-              placeholder="帳號名稱"
-              required
-            />
-            <input
-              type="text"
-              id="newAccPass"
-              class="form-control"
-              placeholder="登入密碼"
-              required
-            />
-            <select id="newAccRole" class="form-control">
-              <option value="R4">R4 幹部</option>
-              <option value="R5">R5 盟主</option>
-            </select>
-            <button type="submit" class="btn-primary">建立帳號</button>
-          </form>
-
-          <div class="panel-header" style="margin-top: 28px">
-            <h3>🔑 現有管理員列表</h3>
+            <h3>管理員名冊</h3>
+            <button class="btn-primary" onclick="openUserModal()">
+              新增帳號
+            </button>
           </div>
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
+                  <th>列號</th>
                   <th>帳號</th>
-                  <th>職級</th>
+                  <th>密碼</th>
+                  <th>顯示名稱</th>
+                  <th>權限角色</th>
+                  <th>狀態</th>
+                  <th>建立時間</th>
                   <th>操作</th>
                 </tr>
               </thead>
-              <tbody id="accountsTableBody"></tbody>
+              <tbody id="usersTableBody">
+                <tr>
+                  <td colspan="8" class="text-center">載入中...</td>
+                </tr>
+              </tbody>
             </table>
+          </div>
+        </section>
+
+        <!-- 5. 系統設定 (最高管理員專屬) -->
+        <section id="tabConfig" class="tab-panel supreme-only">
+          <h3>系統設定與公告</h3>
+          <div class="config-card">
+            <div class="form-group">
+              <label>系統運作狀態</label>
+              <select id="configSystemStatus" class="form-control">
+                <option value="active">正常開放 (Active)</option>
+                <option value="maintenance">系統維護中 (Maintenance)</option>
+                <option value="offline">伺服器離線 (Offline)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>分配系統公告</label>
+              <textarea
+                id="configAnnouncement"
+                class="form-control"
+                rows="3"
+                placeholder="請輸入公告內容..."
+              ></textarea>
+            </div>
+            <button class="btn-primary" onclick="saveSystemConfig()">
+              儲存設定
+            </button>
           </div>
         </section>
       </main>
     </div>
 
-    <!-- 新增報名表單彈出視窗 (Modal) -->
-    <div id="createFormModal" class="modal-overlay" style="display: none">
+    <!-- 新增帳號彈窗 -->
+    <div id="userModal" class="modal-overlay" style="display: none">
       <div class="modal-card">
-        <h3 style="margin-bottom: 16px">📝 建立戰前報名表單</h3>
-        <form id="createSignupForm">
-          <div class="form-group">
-            <label for="newFormTitle">場次標題</label>
-            <input
-              type="text"
-              id="newFormTitle"
-              class="form-control"
-              placeholder="例如：12/06 兵工廠爭奪戰"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="newFormDeadline">報名截止時間（以您目前電腦時區為準）</label>
-            <input
-              type="datetime-local"
-              id="newFormDeadline"
-              class="form-control"
-              required
-            />
-          </div>
-          <div class="modal-actions">
-            <button
-              type="button"
-              id="btnCloseCreateModal"
-              class="btn-secondary"
-            >
-              取消
-            </button>
-            <button type="submit" class="btn-primary">確認建立</button>
-          </div>
-        </form>
+        <h3>新增管理員帳號</h3>
+        <div class="form-group">
+          <label>帳號</label>
+          <input type="text" id="newAccount" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>密碼</label>
+          <input type="text" id="newPasskey" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>顯示名稱</label>
+          <input type="text" id="newDisplayName" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>權限角色</label>
+          <select id="newRole" class="form-control">
+            <option value="manager">管理員</option>
+            <option value="supreme">最高管理員</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeUserModal()">取消</button>
+          <button class="btn-primary" onclick="submitNewUser()">
+            確認建立
+          </button>
+        </div>
       </div>
     </div>
 
-    <script src="js/manage.js"></script>
+    <script src="https://jeremytseng12.github.io/2647WOSFOUNDRY/js/manage.js"></script>
   </body>
 </html>
