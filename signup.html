@@ -37,7 +37,7 @@
 
       .signup-container {
         width: 100%;
-        max-width: 500px;
+        max-width: 520px;
         background: var(--card-bg);
         border: 1px solid var(--border-color);
         border-radius: 16px;
@@ -132,6 +132,7 @@
       }
 
       input[type="text"],
+      input[type="number"],
       textarea {
         width: 100%;
         padding: 12px 14px;
@@ -143,7 +144,7 @@
         transition: 0.2s;
       }
 
-      input[type="text"]:focus,
+      input:focus,
       textarea:focus {
         outline: none;
         border-color: var(--primary);
@@ -162,6 +163,12 @@
         gap: 10px;
       }
 
+      .radio-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+
       .radio-card {
         position: relative;
       }
@@ -178,14 +185,14 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 12px 10px;
+        padding: 11px 8px;
         background: #0f141d;
         border: 1px solid var(--border-color);
         border-radius: 10px;
         cursor: pointer;
         text-align: center;
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         transition: 0.2s;
       }
 
@@ -301,10 +308,16 @@
     <div id="langModal" class="lang-modal-overlay">
       <div class="lang-modal-box">
         <div class="lang-modal-title">🌐 選擇語言 / Select Language</div>
-        <div class="lang-modal-sub">請選擇您的介面顯示語言<br />Please choose your preferred language</div>
+        <div class="lang-modal-sub">
+          請選擇您的介面顯示語言<br />Please choose your preferred language
+        </div>
         <div class="lang-modal-actions">
-          <button class="lang-choice-btn" onclick="selectInitialLang('zh')">🇹🇼 繁體中文</button>
-          <button class="lang-choice-btn" onclick="selectInitialLang('en')">🇺🇸 English</button>
+          <button type="button" class="lang-choice-btn" onclick="selectInitialLang('zh')">
+            🇹🇼 繁體中文
+          </button>
+          <button type="button" class="lang-choice-btn" onclick="selectInitialLang('en')">
+            🇺🇸 English
+          </button>
         </div>
       </div>
     </div>
@@ -313,8 +326,12 @@
       <div class="top-bar">
         <span class="alliance-tag">2647 RGN</span>
         <div class="lang-switch">
-          <button id="btnLangZh" class="lang-btn active" onclick="setLang('zh')">繁中</button>
-          <button id="btnLangEn" class="lang-btn" onclick="setLang('en')">EN</button>
+          <button type="button" id="btnLangZh" class="lang-btn active" onclick="setLang('zh')">
+            繁中
+          </button>
+          <button type="button" id="btnLangEn" class="lang-btn" onclick="setLang('en')">
+            EN
+          </button>
         </div>
       </div>
 
@@ -339,7 +356,7 @@
         <p id="txtSuccessDesc" class="subtitle" style="margin-top: 10px">
           您的出戰意願已成功登記。若需修改，可直接重新填寫並送出。
         </p>
-        <button class="submit-btn" onclick="resetToForm()" id="btnResubmit">
+        <button type="button" class="submit-btn" onclick="resetToForm()" id="btnResubmit">
           修改我的報名資料
         </button>
       </div>
@@ -347,19 +364,14 @@
       <form id="signupForm" style="display: none" onsubmit="handleFormSubmit(event)">
         <h1 id="formTitle">兵工廠爭奪戰報名</h1>
         <p id="formSubtitle" class="subtitle">
-          請正確填寫遊戲內角色名稱與玩家 ID，以便幹部進行戰前分配與戰後出席核對。
+          請正確填寫遊戲內角色名稱、玩家 ID 與總戰力，以便幹部進行戰前分配與戰後出席核對。
         </p>
 
         <div class="form-group">
           <label for="playerName">
             <span id="lblPlayerName">遊戲角色名稱</span><span class="required-star">*</span>
           </label>
-          <input
-            type="text"
-            id="playerName"
-            required
-            placeholder="例如：RGN_指揮官"
-          />
+          <input type="text" id="playerName" required placeholder="例如：RGN_指揮官" />
         </div>
 
         <div class="form-group">
@@ -376,6 +388,23 @@
           />
           <div id="hintPlayerId" class="field-hint">
             請點擊遊戲左上角頭像，複製「ID」後方的純數字編號（改名仍可精準核對）。
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="playerPower">
+            <span id="lblPlayerPower">出戰總戰力 (萬 / 數值)</span><span class="required-star">*</span>
+          </label>
+          <input
+            type="number"
+            id="playerPower"
+            min="1"
+            max="50000"
+            required
+            placeholder="例如：14500（上限 50000）"
+          />
+          <div id="hintPlayerPower" class="field-hint">
+            請填寫兵工廠出戰戰力數值（上限 50,000，系統將依戰力自動平衡分組）。
           </div>
         </div>
 
@@ -397,16 +426,36 @@
 
         <div class="form-group">
           <label>
-            <span id="lblTimeSlot">可配合出戰時段</span><span class="required-star">*</span>
+            <span id="lblAttendance">出戰狀態</span><span class="required-star">*</span>
+          </label>
+          <div class="radio-grid-3">
+            <label class="radio-card">
+              <input type="radio" name="attendance" value="full" checked />
+              <span class="radio-label" id="optAttFull">🔥 全程正選</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="attendance" value="partial" />
+              <span class="radio-label" id="optAttPartial">⏱️ 遲到/早退</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="attendance" value="sub" />
+              <span class="radio-label" id="optAttSub">🔄 替補待命</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span id="lblVoice">Discord 語音參與</span><span class="required-star">*</span>
           </label>
           <div class="radio-grid">
             <label class="radio-card">
-              <input type="radio" name="timeSlot" value="14:00 UTC" checked />
-              <span class="radio-label">⏰ 14:00 UTC</span>
+              <input type="radio" name="voice" value="yes" checked />
+              <span class="radio-label" id="optVoiceYes">🎙️ 可進語音 / 聽指揮</span>
             </label>
             <label class="radio-card">
-              <input type="radio" name="timeSlot" value="19:00 UTC" />
-              <span class="radio-label">⏰ 19:00 UTC</span>
+              <input type="radio" name="voice" value="no" />
+              <span class="radio-label" id="optVoiceNo">🔇 不方便語音</span>
             </label>
           </div>
         </div>
@@ -420,9 +469,7 @@
           ></textarea>
         </div>
 
-        <button type="submit" id="submitBtn" class="submit-btn">
-          提交報名資料
-        </button>
+        <button type="submit" id="submitBtn" class="submit-btn">提交報名資料</button>
       </form>
     </div>
 
@@ -443,23 +490,33 @@
           successTitle: "報名提交成功！",
           successDesc: "您的出戰意願已成功登記。若需修改，可直接重新填寫並送出。",
           resubmit: "修改我的報名資料",
-          subtitle: "請正確填寫遊戲內角色名稱與玩家 ID，以便幹部進行戰前分配與戰後出席核對。",
+          subtitle: "請正確填寫遊戲內角色名稱、玩家 ID 與總戰力，以便幹部進行戰前分配與戰後出席核對。",
           lblPlayerName: "遊戲角色名稱",
           phPlayerName: "例如：RGN_指揮官",
           lblPlayerId: "玩家 ID (純數字)",
           phPlayerId: "例如：123456789",
           hintPlayerId: "請點擊遊戲左上角頭像，複製「ID」後方的純數字編號（改名仍可精準核對）。",
+          lblPlayerPower: "出戰總戰力 (數值)",
+          phPlayerPower: "例如：14500（上限 50000）",
+          hintPlayerPower: "請填寫兵工廠出戰戰力數值（上限 50,000，系統將依戰力自動平衡分組）。",
           lblLegion: "出戰軍團選擇",
           optLegion1: "🛡️ 軍團 1 (Legion 1)",
           optLegion2: "⚔️ 軍團 2 (Legion 2)",
-          lblTimeSlot: "可配合出戰時段",
+          lblAttendance: "出戰狀態",
+          optAttFull: "🔥 全程正選",
+          optAttPartial: "⏱️ 遲到/早退",
+          optAttSub: "🔄 替補待命",
+          lblVoice: "Discord 語音參與",
+          optVoiceYes: "🎙️ 可進語音 / 聽指揮",
+          optVoiceNo: "🔇 不方便語音",
           lblNote: "備註說明（選填）",
           phNote: "例如：可當車頭、只能打前30分鐘、只打滿基本分等",
           submitBtn: "提交報名資料",
           submitting: "資料傳送中...",
           deadlinePrefix: "⏰ 截止：",
           errNoForm: "網址缺少表單參數，請確認連結是否正確。",
-          errInvalidId: "玩家 ID 必須為純數字！"
+          errInvalidId: "玩家 ID 必須為純數字！",
+          errInvalidPower: "請填寫正確的戰力數值（1 ~ 50,000）！"
         },
         en: {
           loading: "Loading registration form...",
@@ -468,58 +525,91 @@
           successTitle: "Registration Submitted!",
           successDesc: "Your registration has been recorded. You may resubmit anytime before the deadline to update.",
           resubmit: "Edit My Registration",
-          subtitle: "Please enter your exact in-game name and numeric Player ID for roster assignment and attendance tracking.",
+          subtitle: "Please enter your exact in-game name, numeric Player ID, and Foundry Power for roster assignment.",
           lblPlayerName: "In-Game Name",
           phPlayerName: "e.g. RGN_Commander",
           lblPlayerId: "Player ID (Numbers Only)",
           phPlayerId: "e.g. 123456789",
           hintPlayerId: "Tap your avatar in the top-left corner and copy the numeric ID (prevents duplicate entries if you rename).",
+          lblPlayerPower: "Foundry Power",
+          phPlayerPower: "e.g. 14500 (Max 50000)",
+          hintPlayerPower: "Enter your Foundry battle power (1 - 50,000) for balanced squad assignment.",
           lblLegion: "Select Legion",
           optLegion1: "🛡️ Legion 1",
           optLegion2: "⚔️ Legion 2",
-          lblTimeSlot: "Preferred Time Slot",
+          lblAttendance: "Attendance Status",
+          optAttFull: "🔥 Full Match",
+          optAttPartial: "⏱️ Late / Early Leave",
+          optAttSub: "🔄 Substitute",
+          lblVoice: "Discord Voice",
+          optVoiceYes: "🎙️ Voice / Listen",
+          optVoiceNo: "🔇 No Voice",
           lblNote: "Notes (Optional)",
           phNote: "e.g. Rally leader, available for first 30 mins, basic points only...",
           submitBtn: "Submit Registration",
           submitting: "Submitting...",
           deadlinePrefix: "⏰ Deadline: ",
           errNoForm: "Missing formId in URL. Please check your link.",
-          errInvalidId: "Player ID must contain numbers only!"
+          errInvalidId: "Player ID must contain numbers only!",
+          errInvalidPower: "Please enter a valid power between 1 and 50,000!"
         }
       };
 
       function selectInitialLang(lang) {
+        const modal = document.getElementById("langModal");
+        if (modal) modal.style.display = "none";
         setLang(lang);
-        document.getElementById("langModal").style.display = "none";
       }
 
       function setLang(lang) {
         currentLang = lang;
         localStorage.setItem("wos_signup_lang", lang);
 
-        document.getElementById("btnLangZh").classList.toggle("active", lang === "zh");
-        document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+        const btnZh = document.getElementById("btnLangZh");
+        const btnEn = document.getElementById("btnLangEn");
+        if (btnZh) btnZh.classList.toggle("active", lang === "zh");
+        if (btnEn) btnEn.classList.toggle("active", lang === "en");
 
         const t = i18n[lang];
-        document.getElementById("txtLoading").textContent = t.loading;
-        document.getElementById("txtClosedTitle").textContent = t.closedTitle;
-        document.getElementById("txtClosedDesc").textContent = t.closedDesc;
-        document.getElementById("txtSuccessTitle").textContent = t.successTitle;
-        document.getElementById("txtSuccessDesc").textContent = t.successDesc;
-        document.getElementById("btnResubmit").textContent = t.resubmit;
-        document.getElementById("formSubtitle").textContent = t.subtitle;
-        document.getElementById("lblPlayerName").textContent = t.lblPlayerName;
-        document.getElementById("playerName").placeholder = t.phPlayerName;
-        document.getElementById("lblPlayerId").textContent = t.lblPlayerId;
-        document.getElementById("playerId").placeholder = t.phPlayerId;
-        document.getElementById("hintPlayerId").textContent = t.hintPlayerId;
-        document.getElementById("lblLegion").textContent = t.lblLegion;
-        document.getElementById("optLegion1").textContent = t.optLegion1;
-        document.getElementById("optLegion2").textContent = t.optLegion2;
-        document.getElementById("lblTimeSlot").textContent = t.lblTimeSlot;
-        document.getElementById("lblNote").textContent = t.lblNote;
-        document.getElementById("note").placeholder = t.phNote;
-        document.getElementById("submitBtn").textContent = t.submitBtn;
+        if (!t) return;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && val !== undefined) el.textContent = val;
+        };
+        const setPh = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && val !== undefined) el.placeholder = val;
+        };
+
+        setText("txtLoading", t.loading);
+        setText("txtClosedTitle", t.closedTitle);
+        setText("txtClosedDesc", t.closedDesc);
+        setText("txtSuccessTitle", t.successTitle);
+        setText("txtSuccessDesc", t.successDesc);
+        setText("btnResubmit", t.resubmit);
+        setText("formSubtitle", t.subtitle);
+        setText("lblPlayerName", t.lblPlayerName);
+        setPh("playerName", t.phPlayerName);
+        setText("lblPlayerId", t.lblPlayerId);
+        setPh("playerId", t.phPlayerId);
+        setText("hintPlayerId", t.hintPlayerId);
+        setText("lblPlayerPower", t.lblPlayerPower);
+        setPh("playerPower", t.phPlayerPower);
+        setText("hintPlayerPower", t.hintPlayerPower);
+        setText("lblLegion", t.lblLegion);
+        setText("optLegion1", t.optLegion1);
+        setText("optLegion2", t.optLegion2);
+        setText("lblAttendance", t.lblAttendance);
+        setText("optAttFull", t.optAttFull);
+        setText("optAttPartial", t.optAttPartial);
+        setText("optAttSub", t.optAttSub);
+        setText("lblVoice", t.lblVoice);
+        setText("optVoiceYes", t.optVoiceYes);
+        setText("optVoiceNo", t.optVoiceNo);
+        setText("lblNote", t.lblNote);
+        setPh("note", t.phNote);
+        setText("submitBtn", t.submitBtn);
 
         if (cachedFormDetail) {
           renderFormState(cachedFormDetail);
@@ -597,14 +687,20 @@
         const t = i18n[currentLang];
         const playerName = document.getElementById("playerName").value.trim();
         const playerId = document.getElementById("playerId").value.trim();
+        const playerPower = parseInt(document.getElementById("playerPower").value);
 
         if (!/^\d+$/.test(playerId)) {
           alert(t.errInvalidId);
           return;
         }
+        if (isNaN(playerPower) || playerPower < 1 || playerPower > 50000) {
+          alert(t.errInvalidPower);
+          return;
+        }
 
         const legion = document.querySelector('input[name="legion"]:checked').value;
-        const timeSlot = document.querySelector('input[name="timeSlot"]:checked').value;
+        const attendance = document.querySelector('input[name="attendance"]:checked').value;
+        const voice = document.querySelector('input[name="voice"]:checked').value;
         const note = document.getElementById("note").value.trim();
 
         const btn = document.getElementById("submitBtn");
@@ -619,8 +715,10 @@
               formId,
               playerName,
               playerId,
+              power: playerPower,
               legion,
-              timeSlot,
+              attendance,
+              voice,
               note
             })
           });
