@@ -1,5 +1,5 @@
 const GAS_URL =
-  "https://script.google.com/macros/s/AKfycbwOkplCV5CLftywiymSdDrVQ9x790vPRzNY_ralKOAb5wzYgcrUoH70CFaqd6NVvpuj/exec";
+  "https://script.google.com/macros/s/AKfycbx7yPSm_D95GzHpuWEnVhprGARxmrg2bO1VQv_xTJha586Sf_v5SP7GX7CFLnvkm9Op/exec";
 
 let currentUser = null;
 let historyCache = [];
