@@ -1,107 +1,305 @@
 <!doctype html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>管理後台 - 兵工廠管理系統</title>
-    <link rel="stylesheet" href="https://jeremytseng12.github.io/2647WOSFOUNDRY/css/manage.css" />
-    <link
-      rel="icon"
-      type="image/webp"
-      href="https://jeremytseng12.github.io/2647WOSFOUNDRY/media/foundry.webp"
-    />
+    <title>2647 RGN 後台管理系統</title>
+    <link rel="stylesheet" href="css/manage.css" />
+    <style>
+      /* 彈出視窗 (Modal) 樣式 */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 8, 14, 0.82);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        padding: 20px;
+      }
+      .modal-overlay.show {
+        display: flex;
+      }
+      .modal-card {
+        background: #151b26;
+        border: 1px solid #2a3548;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 440px;
+        padding: 24px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #2a3548;
+        padding-bottom: 12px;
+      }
+      .modal-close {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.4rem;
+        cursor: pointer;
+      }
+
+      /* 軍團子分頁與模式切換拉桿列 */
+      .review-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 16px 0;
+        padding: 12px 16px;
+        background: #0f141d;
+        border: 1px solid #2a3548;
+        border-radius: 10px;
+      }
+      .legion-subtabs {
+        display: flex;
+        gap: 8px;
+      }
+      .subtab-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid #2a3548;
+        background: #151b26;
+        color: #94a3b8;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .subtab-btn.active-a {
+        background: rgba(0, 170, 255, 0.18);
+        border-color: #00aaff;
+        color: #fff;
+      }
+      .subtab-btn.active-b {
+        background: rgba(255, 85, 0, 0.18);
+        border-color: #ff5500;
+        color: #fff;
+      }
+
+      /* 戰前 / 戰後模式切換拉桿 */
+      .mode-switch-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .mode-label {
+        color: #64748b;
+        transition: 0.2s;
+        cursor: pointer;
+      }
+      .mode-label.active-pre {
+        color: #38bdf8;
+      }
+      .mode-label.active-post {
+        color: #fbbf24;
+      }
+      .switch-slider {
+        position: relative;
+        display: inline-block;
+        width: 54px;
+        height: 28px;
+      }
+      .switch-slider input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider-track {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: #0284c7;
+        transition: 0.3s;
+        border-radius: 34px;
+        border: 1px solid #38bdf8;
+      }
+      .slider-track:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+      }
+      input:checked + .slider-track {
+        background-color: #d97706;
+        border-color: #fbbf24;
+      }
+      input:checked + .slider-track:before {
+        transform: translateX(26px);
+      }
+
+      /* 獨立操作按鈕群組（不合併） */
+      .action-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .op-btn {
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #cbd5e1;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+        white-space: nowrap;
+      }
+      .op-btn:hover {
+        filter: brightness(1.15);
+      }
+      /* 戰前按鈕高亮 */
+      .op-btn.selected-approve {
+        background: rgba(16, 185, 129, 0.25);
+        border-color: #10b981;
+        color: #34d399;
+      }
+      .op-btn.selected-reject {
+        background: rgba(100, 116, 139, 0.35);
+        border-color: #94a3b8;
+        color: #f1f5f9;
+      }
+      /* 戰後出席按鈕高亮 */
+      .op-btn.selected-attended {
+        background: rgba(16, 185, 129, 0.28);
+        border-color: #10b981;
+        color: #34d399;
+      }
+      .op-btn.selected-basic {
+        background: rgba(245, 158, 11, 0.28);
+        border-color: #f59e0b;
+        color: #fbbf24;
+      }
+      .op-btn.selected-absent {
+        background: rgba(239, 68, 68, 0.32);
+        border-color: #ef4444;
+        color: #fca5a5;
+      }
+
+      /* 整列狀態標記 */
+      tr.row-rejected {
+        opacity: 0.55;
+        background: rgba(15, 23, 42, 0.6) !important;
+      }
+      tr.row-absent {
+        background: rgba(239, 68, 68, 0.14) !important;
+        border-left: 4px solid #ef4444;
+      }
+      .badge-absent-alert {
+        display: inline-block;
+        background: rgba(239, 68, 68, 0.25);
+        border: 1px solid #ef4444;
+        color: #fca5a5;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 6px;
+      }
+      .badge-history-warn {
+        display: inline-block;
+        background: rgba(245, 158, 11, 0.22);
+        border: 1px solid #f59e0b;
+        color: #fcd34d;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 6px;
+        cursor: help;
+      }
+    </style>
   </head>
   <body>
-    <!-- 登入驗證畫面 -->
-    <div id="loginOverlay" class="login-container">
+    <!-- 登入遮罩 -->
+    <div id="loginOverlay" class="login-overlay">
       <div class="login-card">
-        <h2>系統登入</h2>
-        <p class="login-subtitle">請輸入管理員帳號與密碼</p>
-        <div class="form-group">
-          <label>帳號</label>
-          <input
-            type="text"
-            id="loginAccount"
-            placeholder="請輸入帳號"
-            autofocus
-          />
-        </div>
-        <div class="form-group">
-          <label>密碼</label>
-          <input
-            type="password"
-            id="loginPasskey"
-            placeholder="請輸入密碼"
-            onkeydown="if (event.key === 'Enter') handleLogin();"
-          />
-        </div>
-        <button class="btn-primary" onclick="handleLogin()">登入</button>
-        <div id="loginError" class="error-text"></div>
+        <h2>🛡️ 2647 RGN 指揮官後台</h2>
+        <p class="subtitle">請輸入管理員帳號與密碼</p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label>管理員帳號</label>
+            <input type="text" id="loginAccount" required />
+          </div>
+          <div class="form-group">
+            <label>登入密碼</label>
+            <input type="password" id="loginPassword" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%">
+            登入系統
+          </button>
+        </form>
       </div>
     </div>
 
-    <!-- 主管理介面 -->
-    <div id="mainApp" class="app-layout" style="display: none">
-      <!-- 頂部黑色導覽列 -->
-      <header class="top-navbar">
-        <div class="nav-brand">兵工廠人員分配系統 3.0 - 管理後台</div>
-        <div class="nav-user-info">
-          <span id="userNameDisplay">使用者</span>
-          <span id="userRoleBadge" class="role-tag">管理員</span>
-          <button class="btn-text" onclick="handleLogout()">登出</button>
+    <!-- 主容器 -->
+    <div id="adminContainer" class="admin-container" style="display: none">
+      <header class="admin-header">
+        <div>
+          <h1>🛡️ 2647 RGN 兵工廠管理中心</h1>
+          <span id="currentUserBadge" class="user-badge"></span>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <a href="distribution.html" class="btn-secondary">前往分配系統</a>
+          <button onclick="handleLogout()" class="btn-danger">登出</button>
         </div>
       </header>
 
-      <!-- 頁籤導覽 -->
-      <nav class="sub-nav">
-        <button class="tab-btn active" onclick="switchTab('dashboard', this)">
-          系統總覽
+      <!-- 統計卡片 -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">有效分配紀錄</div>
+          <div id="statTotalRecords" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">開放中報名表單</div>
+          <div id="statOpenForms" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">系統操作員數</div>
+          <div id="statTotalAdmins" class="stat-value">0</div>
+        </div>
+      </section>
+
+      <!-- 主分頁導覽 -->
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('historyTab', this)">
+          📜 分配歷史紀錄
         </button>
-        <button class="tab-btn" onclick="switchTab('history', this)">歷史紀錄</button>
-        <button class="tab-btn" onclick="switchTab('signup', this)">報名表單</button>
-        <button class="tab-btn supreme-only" onclick="switchTab('users', this)">
-          帳號管理
+        <button class="tab-btn" onclick="switchTab('formsTab', this)">
+          📝 戰前報名與點名管理
         </button>
-        <button class="tab-btn supreme-only" onclick="switchTab('config', this)">
-          系統設定
-        </button>
-        <a
-          href="https://jeremytseng12.github.io/2647WOSFOUNDRY/distribution"
-          class="tab-link"
-          target="_blank"
-          >返回分配系統 ↗</a
+        <button
+          id="navAccountsBtn"
+          class="tab-btn"
+          onclick="switchTab('accountsTab', this)"
         >
+          🔑 帳號權限管理
+        </button>
       </nav>
 
-      <!-- 內容區域 -->
-      <main class="content-container">
-        <!-- 1. 系統總覽 (Dashboard) -->
-        <section id="tabDashboard" class="tab-panel active">
-          <h3>系統總覽</h3>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-title">分配紀錄總數</div>
-              <div id="statTotalRecords" class="stat-value"></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-title">系統帳號總數</div>
-              <div id="statTotalUsers" class="stat-value"></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-title">當前運作狀態</div>
-              <div id="statSystemStatus" class="stat-value status-text-active">
-                讀取資料中...
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. 歷史紀錄管理 -->
-        <section id="tabHistory" class="tab-panel">
+      <!-- 分頁 1：歷史紀錄 -->
+      <section id="historyTab" class="tab-content active">
+        <div class="panel-card">
           <div class="panel-header">
-            <h3>分配紀錄管理</h3>
+            <h3>📜 戰局分配紀錄清單</h3>
             <button class="btn-secondary" onclick="loadHistoryData()">
-              重新整理
+              🔄 重新整理
             </button>
           </div>
           <div class="table-responsive">
@@ -109,215 +307,205 @@
               <thead>
                 <tr>
                   <th>列號</th>
-                  <th>發布時間</th>
-                  <th>標題</th>
+                  <th>更新時間</th>
+                  <th>戰局標題</th>
                   <th>軍團</th>
                   <th>發布者</th>
                   <th>狀態</th>
                   <th>操作</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody">
-                <tr>
-                  <td colspan="7" class="text-center">載入中...</td>
-                </tr>
-              </tbody>
+              <tbody id="historyTableBody"></tbody>
             </table>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 3. 報名表單管理 (新增分頁) -->
-        <section id="tabSignup" class="tab-panel">
-          <!-- 建立新場次表單 -->
-          <div style="background: var(--bg-sub); border: 1px solid var(--border-color); border-radius: 6px; padding: 20px; margin-bottom: 24px;">
-            <h3 style="margin-bottom: 6px;">建立新報名表單</h3>
-            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
-              表單採用系統固定 6 題格式（暱稱、戰力上限 50000、軍團、出戰確定度、語音、備註），建立後報名頁將自動切換為最新場次。
-            </p>
-            <div style="display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; align-items: end;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label>場次標題</label>
-                <input
-                  type="text"
-                  id="newFormTitle"
-                  class="form-control"
-                  placeholder="例：2026/12/06 兵工廠爭奪戰報名"
-                />
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label>報名截止日期與時間</label>
-                <input
-                  type="datetime-local"
-                  id="newFormDeadline"
-                  class="form-control"
-                />
-              </div>
-              <button
-                type="button"
-                class="btn-primary"
-                style="height: 41px;"
-                onclick="createNewSignupForm()"
-              >
-                建立表單
+      <!-- 分頁 2：戰前報名與點名管理 -->
+      <section id="formsTab" class="tab-content">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>📋 報名場次列表</h3>
+            <div style="display: flex; gap: 8px">
+              <button class="btn-primary" onclick="openCreateFormModal()">
+                ＋ 新增報名表單
+              </button>
+              <button class="btn-secondary" onclick="loadFormsData()">
+                🔄 重新整理
               </button>
             </div>
           </div>
-
-          <!-- 查看表單填寫情況與截止設定 -->
-          <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
-            <h3>查看表單填寫情況</h3>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <select
-                id="manageFormSelect"
-                class="form-control"
-                style="width: auto; min-width: 240px;"
-                onchange="loadManageSignupDetails()"
-              ></select>
-              <button type="button" class="btn-secondary" onclick="loadManageSignupDetails()">
-                重新整理
-              </button>
-              <button type="button" class="btn-primary" onclick="copySignupLink()">
-                複製報名連結
-              </button>
-            </div>
-          </div>
-
-          <!-- 截止日期設定列 -->
-          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--bg-sub); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;">
-            <span style="font-weight: 600; font-size: 13px;">截止日期設定：</span>
-            <input
-              type="datetime-local"
-              id="editFormDeadline"
-              class="form-control"
-              style="width: auto;"
-            />
-            <button type="button" class="btn-secondary" onclick="updateFormDeadline('active')">
-              更新截止時間 / 開放
-            </button>
-            <button type="button" class="btn-danger" style="padding: 8px 14px; font-size: 13px;" onclick="updateFormDeadline('closed')">
-              手動立即截止
-            </button>
-            <span id="manageFormStatusBadge" style="margin-left: auto; font-weight: 600; font-size: 13px;"></span>
-          </div>
-
-          <!-- 填寫統計摘要 -->
-          <div id="manageSignupSummary" style="margin-bottom: 14px; font-size: 14px; color: var(--text-main);"></div>
-
-          <!-- 填寫明細表 -->
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>報名軍團</th>
-                  <th>遊戲暱稱</th>
-                  <th>戰力數值</th>
-                  <th>出戰確定度</th>
-                  <th>Discord 語音</th>
-                  <th>備註</th>
-                  <th>填寫時間</th>
+                  <th>場次標題</th>
+                  <th>截止時間</th>
+                  <th>有效人數</th>
+                  <th>狀態</th>
+                  <th>操作與連結</th>
                 </tr>
               </thead>
-              <tbody id="manageSignupTableBody">
-                <tr>
-                  <td colspan="7" class="text-center">載入中...</td>
-                </tr>
-              </tbody>
+              <tbody id="formsTableBody"></tbody>
             </table>
           </div>
-        </section>
+        </div>
 
-        <!-- 4. 帳號管理 (最高管理員專屬) -->
-        <section id="tabUsers" class="tab-panel supreme-only">
+        <!-- 表單填寫與戰前/戰後審核區 -->
+        <div id="signupDetailCard" class="panel-card" style="display: none; margin-top: 20px">
           <div class="panel-header">
-            <h3>管理員名冊</h3>
-            <button class="btn-primary" onclick="openUserModal()">
-              新增帳號
+            <h3 id="signupDetailTitle">📊 表單填寫與出席核對</h3>
+            <button class="btn-secondary" onclick="reloadCurrentSignups()">
+              🔄 重新整理名單
             </button>
           </div>
+
+          <!-- 軍團 1 / 軍團 2 子分頁 + 戰前/戰後操作拉桿 -->
+          <div class="review-toolbar">
+            <div class="legion-subtabs">
+              <button
+                id="subtabLegionA"
+                class="subtab-btn active-a"
+                onclick="switchSignupLegion('LegionA')"
+              >
+                🛡️ 軍團 1 (<span id="countLegionA">0</span>)
+              </button>
+              <button
+                id="subtabLegionB"
+                class="subtab-btn"
+                onclick="switchSignupLegion('LegionB')"
+              >
+                ⚔️ 軍團 2 (<span id="countLegionB">0</span>)
+              </button>
+            </div>
+
+            <div class="mode-switch-wrapper">
+              <span
+                id="lblModePre"
+                class="mode-label active-pre"
+                onclick="setOperationMode('pre')"
+              >
+                🛡️ 戰前操作（分配審核）
+              </span>
+              <label class="switch-slider">
+                <input
+                  type="checkbox"
+                  id="operationModeToggle"
+                  onchange="toggleOperationMode()"
+                />
+                <span class="slider-track"></span>
+              </label>
+              <span
+                id="lblModePost"
+                class="mode-label"
+                onclick="setOperationMode('post')"
+              >
+                ⚔️ 戰後操作（出席點名）
+              </span>
+            </div>
+          </div>
+
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>列號</th>
+                  <th>#</th>
+                  <th>遊戲名稱 & 狀態標記</th>
+                  <th>玩家 ID</th>
+                  <th>時段</th>
+                  <th>備註</th>
+                  <th id="thOperationCol">戰前操作（是否進分配表）</th>
+                </tr>
+              </thead>
+              <tbody id="signupsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 3：帳號管理 -->
+      <section id="accountsTab" class="tab-content">
+        <div class="panel-card">
+          <h3>➕ 新增管理員帳號</h3>
+          <form
+            onsubmit="handleCreateAccount(event)"
+            style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px"
+          >
+            <input
+              type="text"
+              id="newAccUser"
+              placeholder="帳號名稱"
+              required
+              style="flex: 1; min-width: 140px"
+            />
+            <input
+              type="text"
+              id="newAccPass"
+              placeholder="登入密碼"
+              required
+              style="flex: 1; min-width: 140px"
+            />
+            <select id="newAccRole" style="min-width: 120px">
+              <option value="R4">R4 幹部</option>
+              <option value="R5">R5 盟主</option>
+            </select>
+            <button type="submit" class="btn-primary">建立帳號</button>
+          </form>
+        </div>
+
+        <div class="panel-card" style="margin-top: 20px">
+          <h3>🔑 現有管理員列表</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
                   <th>帳號</th>
-                  <th>密碼</th>
-                  <th>顯示名稱</th>
-                  <th>權限角色</th>
-                  <th>狀態</th>
-                  <th>建立時間</th>
+                  <th>職級</th>
                   <th>操作</th>
                 </tr>
               </thead>
-              <tbody id="usersTableBody">
-                <tr>
-                  <td colspan="8" class="text-center">載入中...</td>
-                </tr>
-              </tbody>
+              <tbody id="accountsTableBody"></tbody>
             </table>
           </div>
-        </section>
-
-        <!-- 5. 系統設定 (最高管理員專屬) -->
-        <section id="tabConfig" class="tab-panel supreme-only">
-          <h3>系統設定與公告</h3>
-          <div class="config-card">
-            <div class="form-group">
-              <label>系統運作狀態</label>
-              <select id="configSystemStatus" class="form-control">
-                <option value="active">正常開放 (Active)</option>
-                <option value="maintenance">系統維護中 (Maintenance)</option>
-                <option value="offline">伺服器離線 (Offline)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>分配系統公告</label>
-              <textarea
-                id="configAnnouncement"
-                class="form-control"
-                rows="3"
-                placeholder="請輸入公告內容..."
-              ></textarea>
-            </div>
-            <button class="btn-primary" onclick="saveSystemConfig()">
-              儲存設定
-            </button>
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
     </div>
 
-    <!-- 新增帳號彈窗 -->
-    <div id="userModal" class="modal-overlay" style="display: none">
+    <!-- 新增報名表單彈出視窗 (Modal) -->
+    <div id="createFormModal" class="modal-overlay">
       <div class="modal-card">
-        <h3>新增管理員帳號</h3>
-        <div class="form-group">
-          <label>帳號</label>
-          <input type="text" id="newAccount" class="form-control" />
+        <div class="modal-header">
+          <h3>📝 建立戰前報名表單</h3>
+          <button class="modal-close" onclick="closeCreateFormModal()">×</button>
         </div>
-        <div class="form-group">
-          <label>密碼</label>
-          <input type="text" id="newPasskey" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label>顯示名稱</label>
-          <input type="text" id="newDisplayName" class="form-control" />
-        </div>
-        <div class="form-group">
-          <label>權限角色</label>
-          <select id="newRole" class="form-control">
-            <option value="manager">管理員</option>
-            <option value="supreme">最高管理員</option>
-          </select>
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" onclick="closeUserModal()">取消</button>
-          <button class="btn-primary" onclick="submitNewUser()">
-            確認建立
-          </button>
-        </div>
+        <form onsubmit="handleCreateForm(event)">
+          <div class="form-group">
+            <label>場次標題</label>
+            <input
+              type="text"
+              id="newFormTitle"
+              placeholder="例如：12/06 兵工廠爭奪戰"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>報名截止時間（以您目前電腦時區為準）</label>
+            <input type="datetime-local" id="newFormDeadline" required />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px">
+            <button
+              type="button"
+              class="btn-secondary"
+              onclick="closeCreateFormModal()"
+            >
+              取消
+            </button>
+            <button type="submit" class="btn-primary">確認建立</button>
+          </div>
+        </form>
       </div>
     </div>
 
-    <script src="https://jeremytseng12.github.io/2647WOSFOUNDRY/js/manage.js"></script>
+    <script src="js/manage.js"></script>
   </body>
 </html>
