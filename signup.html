@@ -1,779 +1,650 @@
 <!doctype html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>2647 RGN 兵工廠報名表單 / Foundry Registration</title>
-    <link
-      rel="icon"
-      type="image/webp"
-      href="https://jeremytseng12.github.io/2647WOSFOUNDRY/media/foundry.webp"
-    />
+    <title>2647 RGN 兵工廠戰前報名 | Foundry Registration</title>
     <style>
       :root {
-        --bg-page: #0b0f19;
-        --bg-surface: #111827;
-        --bg-card: #161f33;
-        --bg-input: #0d1322;
-        --border: #243049;
-        --primary: #3b82f6;
-        --primary-hover: #2563eb;
-        --accent: #10b981;
+        --bg-dark: #0b0e14;
+        --card-bg: #151b26;
+        --border-color: #2a3548;
+        --primary: #00aaff;
+        --primary-hover: #0088cc;
+        --secondary: #ff5500;
+        --text-main: #e2e8f0;
+        --text-muted: #94a3b8;
+        --success: #10b981;
         --danger: #ef4444;
-        --warning: #f59e0b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
       }
+
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+        font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
       }
+
       body {
-        background: var(--bg-page);
-        color: var(--text);
-        font-family: "Noto Sans TC", "Noto Sans HK", -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-main);
         min-height: 100vh;
-        padding: 24px 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .signup-container {
+        width: 100%;
+        max-width: 500px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      }
+
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        gap: 10px;
+      }
+
+      .alliance-tag {
+        background: rgba(0, 170, 255, 0.15);
+        border: 1px solid rgba(0, 170, 255, 0.4);
+        color: var(--primary);
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+
+      .lang-switch {
+        display: flex;
+        background: #0f141d;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .lang-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .lang-btn.active {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .deadline-banner {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        color: #fbbf24;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      h1 {
+        font-size: 1.45rem;
+        margin-bottom: 6px;
+        color: #fff;
+      }
+
+      .subtitle {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 22px;
+        line-height: 1.5;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: #cbd5e1;
+      }
+
+      .required-star {
+        color: var(--danger);
+        margin-left: 3px;
+      }
+
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        background: #0f141d;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        color: #fff;
+        font-size: 0.95rem;
+        transition: 0.2s;
+      }
+
+      input[type="text"]:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.15);
+      }
+
+      .field-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 5px;
+      }
+
+      .radio-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .radio-card {
+        position: relative;
+      }
+
+      .radio-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .radio-label {
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
+        padding: 12px 10px;
+        background: #0f141d;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: 0.2s;
       }
 
-      /* 進場語言選擇遮罩 */
-      .lang-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(6, 9, 17, 0.92);
-        backdrop-filter: blur(6px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        z-index: 9999;
+      .radio-card input[type="radio"]:checked + .radio-label {
+        background: rgba(0, 170, 255, 0.15);
+        border-color: var(--primary);
+        color: #fff;
       }
-      .lang-modal-box {
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
+
+      .radio-card.legion2 input[type="radio"]:checked + .radio-label {
+        background: rgba(255, 85, 0, 0.15);
+        border-color: var(--secondary);
+        color: #fff;
+      }
+
+      .submit-btn {
         width: 100%;
-        max-width: 400px;
-        padding: 28px 24px;
-        text-align: center;
-        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-      }
-      .lang-modal-box .badge {
-        display: inline-block;
-        margin-bottom: 12px;
-      }
-      .lang-modal-box h2 {
-        font-size: 1.25rem;
+        padding: 14px;
+        background: var(--primary);
         color: #fff;
-        margin-bottom: 6px;
-      }
-      .lang-modal-box p {
-        font-size: 0.85rem;
-        color: var(--muted);
-        margin-bottom: 22px;
-      }
-      .lang-choice-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
-      .btn-lang-choice {
-        background: var(--bg-card);
-        border: 1px solid #334155;
-        color: #fff;
-        padding: 16px 12px;
+        border: none;
         border-radius: 10px;
         font-size: 1rem;
         font-weight: 700;
         cursor: pointer;
-        transition: all 0.15s ease;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-      }
-      .btn-lang-choice span {
-        font-size: 0.76rem;
-        font-weight: 400;
-        color: var(--muted);
-      }
-      .btn-lang-choice:hover {
-        background: rgba(59, 130, 246, 0.18);
-        border-color: var(--primary);
-        transform: translateY(-2px);
+        transition: 0.2s;
+        margin-top: 8px;
       }
 
-      /* 主畫面容器 */
-      .wrapper {
-        width: 100%;
-        max-width: 560px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-      .card {
-        background: var(--bg-surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      }
-      .top-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .top-right-tools {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .badge {
-        background: rgba(59, 130, 246, 0.15);
-        color: #60a5fa;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 6px;
-      }
-      .lang-switch-mini {
-        display: inline-flex;
-        background: var(--bg-input);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 2px;
-      }
-      .lang-switch-mini button {
-        background: transparent;
-        border: none;
-        color: var(--muted);
-        padding: 3px 8px;
-        font-size: 0.74rem;
-        font-weight: 600;
-        border-radius: 4px;
-        cursor: pointer;
-      }
-      .lang-switch-mini button.active {
-        background: #26334d;
-        color: #fff;
-      }
-      .deadline-pill {
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 5px 10px;
-        border-radius: 6px;
-        background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-      }
-      .deadline-pill.closed {
-        background: rgba(239, 68, 68, 0.15);
-        color: #f87171;
-        border-color: rgba(239, 68, 68, 0.4);
-      }
-      h1 {
-        font-size: 1.35rem;
-        margin-bottom: 6px;
-        color: #fff;
-      }
-      .subtitle {
-        font-size: 0.85rem;
-        color: var(--muted);
-        margin-bottom: 20px;
-        line-height: 1.5;
-      }
-      .field {
-        margin-bottom: 15px;
-      }
-      label {
-        display: block;
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: #cbd5e1;
-        margin-bottom: 6px;
-      }
-      .req {
-        color: #f87171;
-      }
-      input,
-      select {
-        width: 100%;
-        background: var(--bg-input);
-        border: 1px solid var(--border);
-        color: #fff;
-        padding: 10px 12px;
-        border-radius: 8px;
-        font-size: 0.95rem;
-        font-family: inherit;
-      }
-      input:focus,
-      select:focus {
-        outline: none;
-        border-color: var(--primary);
-      }
-      .hint {
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-top: 5px;
-        line-height: 1.45;
-      }
-      .btn-submit {
-        width: 100%;
-        background: var(--primary);
-        color: #fff;
-        border: none;
-        padding: 13px;
-        font-size: 1rem;
-        font-weight: 700;
-        border-radius: 8px;
-        cursor: pointer;
-        margin-top: 6px;
-        transition: background 0.15s;
-      }
-      .btn-submit:hover {
+      .submit-btn:hover {
         background: var(--primary-hover);
       }
-      .btn-submit:disabled {
+
+      .submit-btn:disabled {
         background: #334155;
-        color: #94a3b8;
         cursor: not-allowed;
+        opacity: 0.7;
       }
-      .result-box {
-        display: none;
-        margin-top: 16px;
-        padding: 14px;
-        border-radius: 8px;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.4);
-        color: #6ee7b7;
-        font-size: 0.9rem;
-        line-height: 1.5;
+
+      .status-box {
         text-align: center;
+        padding: 35px 15px;
       }
-      .closed-banner {
-        display: none;
-        padding: 18px;
-        border-radius: 8px;
-        background: rgba(239, 68, 68, 0.12);
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        color: #fca5a5;
-        text-align: center;
-        font-weight: 700;
+
+      .status-icon {
+        font-size: 3rem;
         margin-bottom: 12px;
       }
 
-      /* 即時已報名名單看板 */
-      .roster-header {
+      /* 進場語系選擇彈窗 */
+      .lang-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 8, 14, 0.88);
+        backdrop-filter: blur(6px);
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
         align-items: center;
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--border);
+        z-index: 9999;
+        padding: 20px;
       }
-      .roster-header h2 {
-        font-size: 1rem;
+
+      .lang-modal-box {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 28px 24px;
+        max-width: 360px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
+      }
+
+      .lang-modal-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 8px;
         color: #fff;
       }
-      .btn-refresh {
-        background: #1e293b;
-        color: #cbd5e1;
-        border: 1px solid #334155;
-        padding: 5px 10px;
-        border-radius: 6px;
-        font-size: 0.78rem;
-        cursor: pointer;
+
+      .lang-modal-sub {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+        margin-bottom: 20px;
       }
-      .btn-refresh:hover {
-        background: #283548;
-        color: #fff;
-      }
-      .roster-grid {
+
+      .lang-modal-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
       }
-      @media (max-width: 500px) {
-        .roster-grid {
-          grid-template-columns: 1fr;
-        }
+
+      .lang-choice-btn {
+        padding: 14px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: #0f141d;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: 0.2s;
       }
-      .legion-col {
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 12px;
-      }
-      .legion-col h3 {
-        font-size: 0.88rem;
-        color: #38bdf8;
-        margin-bottom: 8px;
-        display: flex;
-        justify-content: space-between;
-      }
-      .player-item {
-        font-size: 0.82rem;
-        padding: 6px 8px;
-        background: var(--bg-input);
-        border-radius: 5px;
-        margin-bottom: 5px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .tag-sub {
-        font-size: 0.7rem;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: rgba(245, 158, 11, 0.2);
-        color: #fbbf24;
-        margin-left: 4px;
-      }
-      .tag-mic {
-        font-size: 0.72rem;
-        margin-left: 4px;
-      }
-      .footer-sign {
-        text-align: center;
-        font-size: 0.75rem;
-        color: #475569;
-        letter-spacing: 1px;
-        margin-top: 6px;
+
+      .lang-choice-btn:hover {
+        border-color: var(--primary);
+        background: rgba(0, 170, 255, 0.15);
       }
     </style>
   </head>
   <body>
-    <!-- 進場語言選擇視窗 -->
-    <div id="langSelectModal" class="lang-modal-backdrop">
+    <!-- 進場語系選擇彈窗 -->
+    <div id="langModal" class="lang-modal-overlay">
       <div class="lang-modal-box">
-        <span class="badge">2647 RGN</span>
-        <h2>請選擇語言 / Select Language</h2>
-        <p>選擇您偏好的介面語言以繼續填寫報名表單<br />Choose your preferred language to continue</p>
-        <div class="lang-choice-grid">
-          <button type="button" class="btn-lang-choice" onclick="chooseInitialLang('zht')">
-            繁體中文
-            <span>Traditional Chinese</span>
-          </button>
-          <button type="button" class="btn-lang-choice" onclick="chooseInitialLang('en')">
-            English
-            <span>英文</span>
-          </button>
+        <div class="lang-modal-title">🌐 選擇語言 / Select Language</div>
+        <div class="lang-modal-sub">請選擇您的介面顯示語言<br />Please choose your preferred language</div>
+        <div class="lang-modal-actions">
+          <button class="lang-choice-btn" onclick="selectInitialLang('zh')">🇹🇼 繁體中文</button>
+          <button class="lang-choice-btn" onclick="selectInitialLang('en')">🇺🇸 English</button>
         </div>
       </div>
     </div>
 
-    <!-- 主表單容器（選完語言後顯示） -->
-    <div id="mainWrapper" class="wrapper" style="display: none;">
-      <!-- 報名表單主卡片 -->
-      <div class="card">
-        <div class="top-row">
-          <span class="badge">2647 RGN</span>
-          <div class="top-right-tools">
-            <span class="deadline-pill" id="deadlineBadge">載入表單資訊中...</span>
-            <div class="lang-switch-mini">
-              <button type="button" id="btnSwitchZht" class="active" onclick="applyLanguage('zht')">繁中</button>
-              <button type="button" id="btnSwitchEn" onclick="applyLanguage('en')">EN</button>
-            </div>
-          </div>
+    <div class="signup-container">
+      <div class="top-bar">
+        <span class="alliance-tag">2647 RGN</span>
+        <div class="lang-switch">
+          <button id="btnLangZh" class="lang-btn active" onclick="setLang('zh')">繁中</button>
+          <button id="btnLangEn" class="lang-btn" onclick="setLang('en')">EN</button>
         </div>
+      </div>
 
-        <h1 id="formTitle">⏳ 載入中...</h1>
-        <p class="subtitle" id="uiSubtitle">
-          請準確填寫以下 6 項資訊，若戰力更新或需修改，使用相同遊戲暱稱重新送出即可自動覆蓋更新。
+      <div id="deadlineBanner" class="deadline-banner" style="display: none"></div>
+
+      <div id="loadingState" class="status-box">
+        <div class="status-icon">⏳</div>
+        <h2 id="txtLoading">正在載入報名表單...</h2>
+      </div>
+
+      <div id="closedState" class="status-box" style="display: none">
+        <div class="status-icon">🔒</div>
+        <h2 id="txtClosedTitle">報名已截止或表單已關閉</h2>
+        <p id="txtClosedDesc" class="subtitle" style="margin-top: 10px">
+          如需補報或調整，請直接聯繫 R4 / R5 幹部。
+        </p>
+      </div>
+
+      <div id="successState" class="status-box" style="display: none">
+        <div class="status-icon">✅</div>
+        <h2 id="txtSuccessTitle">報名提交成功！</h2>
+        <p id="txtSuccessDesc" class="subtitle" style="margin-top: 10px">
+          您的出戰意願已成功登記。若需修改，可直接重新填寫並送出。
+        </p>
+        <button class="submit-btn" onclick="resetToForm()" id="btnResubmit">
+          修改我的報名資料
+        </button>
+      </div>
+
+      <form id="signupForm" style="display: none" onsubmit="handleFormSubmit(event)">
+        <h1 id="formTitle">兵工廠爭奪戰報名</h1>
+        <p id="formSubtitle" class="subtitle">
+          請正確填寫遊戲內角色名稱與玩家 ID，以便幹部進行戰前分配與戰後出席核對。
         </p>
 
-        <div id="closedBanner" class="closed-banner">
-          ⛔ 本場次報名已截止，目前僅供檢視已報名名單。
+        <div class="form-group">
+          <label for="playerName">
+            <span id="lblPlayerName">遊戲角色名稱</span><span class="required-star">*</span>
+          </label>
+          <input
+            type="text"
+            id="playerName"
+            required
+            placeholder="例如：RGN_指揮官"
+          />
         </div>
 
-        <form id="signupForm" onsubmit="submitSignup(event)" style="display: none;">
-          <!-- 1. 遊戲暱稱 -->
-          <div class="field">
-            <label id="lblName">1. 遊戲暱稱 <span class="req">*</span></label>
-            <input type="text" id="playerName" placeholder="請輸入遊戲內暱稱" required />
-          </div>
-
-          <!-- 2. 出戰戰力數值 (最高 50000) -->
-          <div class="field">
-            <label id="lblPower">2. 戰力（最高 50,000） <span class="req">*</span></label>
-            <input
-              type="number"
-              id="playerPower"
-              placeholder="例：4500（上限 50000 / 系統僅會顯示1.5k，請轉換成1500，感恩）"
-              required
-              min="1"
-              max="50000"
-            />
-            <div class="hint" id="hintPower">
-              💡 請先在兵工廠活動投票，然後點擊投票詳情，查看你投票的選項，會顯示你的戰力，最高上限 50,000（例：4,500 萬請填 4500）
-            </div>
-          </div>
-
-          <!-- 3. 報名軍團 -->
-          <div class="field">
-            <label id="lblLegion">3. 報名軍團 <span class="req">*</span></label>
-            <select id="playerLegion">
-              <option value="LegionA" id="optL1">🛡️ 軍團 1 (Legion 1)</option>
-              <option value="LegionB" id="optL2">⚔️ 軍團 2 (Legion 2)</option>
-            </select>
-          </div>
-
-          <!-- 4. 出戰確定度 -->
-          <div class="field">
-            <label id="lblAttendance">4. 出戰確定度 <span class="req">*</span></label>
-            <select id="playerAttendance">
-              <option value="confirmed" id="optAttConfirmed">✅ 確定準時全程參加</option>
-              <option value="partial" id="optAttPartial">⏰ 可參加，但可能遲到或早退</option>
-              <option value="sub" id="optAttSub">🔄 不確定，可排替補</option>
-            </select>
-          </div>
-
-          <!-- 5. 是否可上語音 -->
-          <div class="field">
-            <label id="lblVoice">5. 是否可上語音（Discord） <span class="req">*</span></label>
-            <select id="playerVoice">
-              <option value="yes" id="optVoiceYes">🎙️ 可以（開麥或聽指揮）</option>
-              <option value="no" id="optVoiceNo">🔇 無法語音（看頻道文字）</option>
-            </select>
-          </div>
-
-          <!-- 6. 備註 -->
-          <div class="field">
-            <label id="lblNote">6. 備註（選填）</label>
-            <input type="text" id="playerNote" placeholder="例：可能晚 10 分鐘進場、需提早下線..." />
-          </div>
-
-          <button type="submit" class="btn-submit" id="btnSubmit">送出</button>
-        </form>
-
-        <div id="resultBox" class="result-box"></div>
-      </div>
-
-      <!-- 即時已報名名單看板 -->
-      <div class="card">
-        <div class="roster-header">
-          <h2 id="uiRosterTitle">📋 即時已報名名單</h2>
-          <button type="button" class="btn-refresh" id="btnRefreshRoster" onclick="loadActiveForm()">🔄 刷新名單</button>
-        </div>
-        <div class="roster-grid">
-          <div class="legion-col">
-            <h3><span id="uiColL1">🛡️ 軍團 1</span> <span id="countL1">0 人</span></h3>
-            <div id="listL1"></div>
-          </div>
-          <div class="legion-col">
-            <h3><span id="uiColL2">⚔️ 軍團 2</span> <span id="countL2">0 人</span></h3>
-            <div id="listL2"></div>
+        <div class="form-group">
+          <label for="playerId">
+            <span id="lblPlayerId">玩家 ID (純數字)</span><span class="required-star">*</span>
+          </label>
+          <input
+            type="text"
+            id="playerId"
+            inputmode="numeric"
+            pattern="[0-9]+"
+            required
+            placeholder="例如：123456789"
+          />
+          <div id="hintPlayerId" class="field-hint">
+            請點擊遊戲左上角頭像，複製「ID」後方的純數字編號（改名仍可精準核對）。
           </div>
         </div>
-      </div>
 
-      <div class="footer-sign">SYSTEM MADE BY TSENG</div>
+        <div class="form-group">
+          <label>
+            <span id="lblLegion">出戰軍團選擇</span><span class="required-star">*</span>
+          </label>
+          <div class="radio-grid">
+            <label class="radio-card">
+              <input type="radio" name="legion" value="LegionA" checked />
+              <span class="radio-label" id="optLegion1">🛡️ 軍團 1 (Legion 1)</span>
+            </label>
+            <label class="radio-card legion2">
+              <input type="radio" name="legion" value="LegionB" />
+              <span class="radio-label" id="optLegion2">⚔️ 軍團 2 (Legion 2)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span id="lblTimeSlot">可配合出戰時段</span><span class="required-star">*</span>
+          </label>
+          <div class="radio-grid">
+            <label class="radio-card">
+              <input type="radio" name="timeSlot" value="14:00 UTC" checked />
+              <span class="radio-label">⏰ 14:00 UTC</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="timeSlot" value="19:00 UTC" />
+              <span class="radio-label">⏰ 19:00 UTC</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="note" id="lblNote">備註說明（選填）</label>
+          <textarea
+            id="note"
+            rows="2"
+            placeholder="例如：可當車頭、只能打前30分鐘、只打滿基本分等"
+          ></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+          提交報名資料
+        </button>
+      </form>
     </div>
 
     <script>
-      const GAS_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbwxziUCy_pxs_zgKcP2zML8_51yHpGnFwKcdsPNspfHEFZS3b6JpjEWCwycXoqP34oS/exec";
+      const GAS_URL =
+        "https://script.google.com/macros/s/AKfycbx-4xvziaIiJArAbvVuMaMx4s5ZQ-JETLAu-rSC1j-9n-FS6fDJjvh4HbqjzPwrc4hY/exec";
 
-      let currentLang = "zht";
-      let currentFormId = "";
-      let cachedFormData = null;
+      const urlParams = new URLSearchParams(window.location.search);
+      const formId = urlParams.get("formId");
+      let currentLang = localStorage.getItem("wos_signup_lang") || "zh";
+      let cachedFormDetail = null;
 
-      const i18nDict = {
-        zht: {
-          loadingBadge: "載入表單資訊中...",
-          noFormTitle: "目前尚無開放中的報名表單",
-          notOpenBadge: "未開放",
-          loadFailTitle: "載入失敗，請重新整理網頁",
-          expiredBadge: (d) => `⛔ 已截止 (${d})`,
-          activeBadge: (d) => `⏰ 截止：${d}`,
-          subtitle: "請準確填寫以下 6 項資訊，若戰力更新或需修改，使用相同遊戲暱稱重新送出即可自動覆蓋更新。",
-          closedBanner: "⛔ 本場次報名已截止，目前僅供檢視已報名名單。",
-          lblName: '1. 遊戲暱稱 <span class="req">*</span>',
-          phName: "請輸入遊戲內暱稱",
-          lblPower: '2. 戰力（最高 50,000） <span class="req">*</span>',
-          phPower: "例：4500（上限 50000 / 系統僅會顯示1.5k，請轉換成1500，感恩）",
-          hintPower: "💡 請先在兵工廠活動投票，然後點擊投票詳情，查看你投票的選項，會顯示你的戰力，最高上限 50,000（例：4,500 萬請填 4500）",
-          lblLegion: '3. 報名軍團 <span class="req">*</span>',
-          optL1: "🛡️ 軍團 1 (Legion 1)",
-          optL2: "⚔️ 軍團 2 (Legion 2)",
-          lblAttendance: '4. 出戰確定度 <span class="req">*</span>',
-          optAttConfirmed: "✅ 確定準時全程參加",
-          optAttPartial: "⏰ 可參加，但可能遲到或早退",
-          optAttSub: "🔄 不確定，可排替補",
-          lblVoice: '5. 是否可上語音（Discord） <span class="req">*</span>',
-          optVoiceYes: "🎙️ 可以（開麥或聽指揮）",
-          optVoiceNo: "🔇 無法語音（看頻道文字）",
-          lblNote: "6. 備註（選填）",
-          phNote: "例：可能晚 10 分鐘進場、需提早下線...",
-          btnSubmit: "送出",
-          btnSubmitting: "⏳ 送出中...",
-          rosterTitle: "📋 已報名名單",
-          btnRefresh: "🔄 刷新名單",
-          colL1: "🛡️ 軍團 1",
-          colL2: "⚔️ 軍團 2",
-          unitPeople: (n) => `${n} 人`,
-          emptyRoster: "尚無人報名",
-          tagSub: "替補",
-          tagPartial: "晚到/早退",
-          micTitle: "可語音",
-          powerAlert: "⚠️ 戰力數值必須填寫 1 ～ 50,000 之間的數字！",
-          successSub: "已同步更新至下方即時報名名單！",
-          failAlert: "送出失敗！",
-          netAlert: "網路連線異常，請再試一次！"
+      const i18n = {
+        zh: {
+          loading: "正在載入報名表單...",
+          closedTitle: "報名已截止或表單已關閉",
+          closedDesc: "如需補報或調整，請直接聯繫 R4 / R5 幹部。",
+          successTitle: "報名提交成功！",
+          successDesc: "您的出戰意願已成功登記。若需修改，可直接重新填寫並送出。",
+          resubmit: "修改我的報名資料",
+          subtitle: "請正確填寫遊戲內角色名稱與玩家 ID，以便幹部進行戰前分配與戰後出席核對。",
+          lblPlayerName: "遊戲角色名稱",
+          phPlayerName: "例如：RGN_指揮官",
+          lblPlayerId: "玩家 ID (純數字)",
+          phPlayerId: "例如：123456789",
+          hintPlayerId: "請點擊遊戲左上角頭像，複製「ID」後方的純數字編號（改名仍可精準核對）。",
+          lblLegion: "出戰軍團選擇",
+          optLegion1: "🛡️ 軍團 1 (Legion 1)",
+          optLegion2: "⚔️ 軍團 2 (Legion 2)",
+          lblTimeSlot: "可配合出戰時段",
+          lblNote: "備註說明（選填）",
+          phNote: "例如：可當車頭、只能打前30分鐘、只打滿基本分等",
+          submitBtn: "提交報名資料",
+          submitting: "資料傳送中...",
+          deadlinePrefix: "⏰ 截止：",
+          errNoForm: "網址缺少表單參數，請確認連結是否正確。",
+          errInvalidId: "玩家 ID 必須為純數字！"
         },
         en: {
-          loadingBadge: "Loading form info...",
-          noFormTitle: "No active registration form available",
-          notOpenBadge: "Closed",
-          loadFailTitle: "Failed to load. Please refresh the page.",
-          expiredBadge: (d) => `⛔ Closed (${d})`,
-          activeBadge: (d) => `⏰ Deadline: ${d}`,
-          subtitle: "Please fill in the 6 fields accurately. To update your power or info, resubmit using the exact same in-game name.",
-          closedBanner: "⛔ Registration for this event has closed. Viewing registered roster only.",
-          lblName: '1. In-Game Name <span class="req">*</span>',
-          phName: "Enter your exact in-game nickname",
-          lblPower: '2. Troop Power (Max 50,000) <span class="req">*</span>',
-          phPower: "e.g., 4500 (Max 50000 / Convert 1.5k to 1500, thanks)",
-          hintPower: "💡 Vote in the Foundry event in-game first, then tap Vote Details to view your power shown on your option. Max 50,000 (e.g., enter 4500 for 45M).",
-          lblLegion: '3. Select Legion <span class="req">*</span>',
-          optL1: "🛡️ Legion 1",
-          optL2: "⚔️ Legion 2",
-          lblAttendance: '4. Attendance Status <span class="req">*</span>',
-          optAttConfirmed: "✅ Confirmed (On time & full match)",
-          optAttPartial: "⏰ Attending (May join late / leave early)",
-          optAttSub: "🔄 Uncertain (Available as substitute)",
-          lblVoice: '5. Discord Voice Chat <span class="req">*</span>',
-          optVoiceYes: "🎙️ Yes (Can speak or listen to calls)",
-          optVoiceNo: "🔇 No Voice (Text chat only)",
-          lblNote: "6. Notes (Optional)",
-          phNote: "e.g., Joining 10 mins late, leaving early...",
-          btnSubmit: "Submit",
-          btnSubmitting: "⏳ Submitting...",
-          rosterTitle: "📋 Registered List",
-          btnRefresh: "🔄 Refresh",
-          colL1: "🛡️ Legion 1",
-          colL2: "⚔️ Legion 2",
-          unitPeople: (n) => `${n} ${n === 1 ? "Player" : "Players"}`,
-          emptyRoster: "No registrations yet",
-          tagSub: "Sub",
-          tagPartial: "Late/Early",
-          micTitle: "Voice Ready",
-          powerAlert: "⚠️ Combat power must be a number between 1 and 50,000!",
-          successSub: "Synced to the live registered roster below!",
-          failAlert: "Submission failed!",
-          netAlert: "Network error. Please try again!"
+          loading: "Loading registration form...",
+          closedTitle: "Registration Closed or Expired",
+          closedDesc: "Please contact R4 / R5 officers if you need late registration.",
+          successTitle: "Registration Submitted!",
+          successDesc: "Your registration has been recorded. You may resubmit anytime before the deadline to update.",
+          resubmit: "Edit My Registration",
+          subtitle: "Please enter your exact in-game name and numeric Player ID for roster assignment and attendance tracking.",
+          lblPlayerName: "In-Game Name",
+          phPlayerName: "e.g. RGN_Commander",
+          lblPlayerId: "Player ID (Numbers Only)",
+          phPlayerId: "e.g. 123456789",
+          hintPlayerId: "Tap your avatar in the top-left corner and copy the numeric ID (prevents duplicate entries if you rename).",
+          lblLegion: "Select Legion",
+          optLegion1: "🛡️ Legion 1",
+          optLegion2: "⚔️ Legion 2",
+          lblTimeSlot: "Preferred Time Slot",
+          lblNote: "Notes (Optional)",
+          phNote: "e.g. Rally leader, available for first 30 mins, basic points only...",
+          submitBtn: "Submit Registration",
+          submitting: "Submitting...",
+          deadlinePrefix: "⏰ Deadline: ",
+          errNoForm: "Missing formId in URL. Please check your link.",
+          errInvalidId: "Player ID must contain numbers only!"
         }
       };
 
-      function chooseInitialLang(lang) {
-        document.getElementById("langSelectModal").style.display = "none";
-        document.getElementById("mainWrapper").style.display = "flex";
-        applyLanguage(lang);
-        loadActiveForm();
+      function selectInitialLang(lang) {
+        setLang(lang);
+        document.getElementById("langModal").style.display = "none";
       }
 
-      function applyLanguage(lang) {
+      function setLang(lang) {
         currentLang = lang;
-        document.documentElement.lang = lang === "en" ? "en" : "zh-TW";
-        document.getElementById("btnSwitchZht").classList.toggle("active", lang === "zht");
-        document.getElementById("btnSwitchEn").classList.toggle("active", lang === "en");
+        localStorage.setItem("wos_signup_lang", lang);
 
-        const t = i18nDict[lang];
-        document.getElementById("uiSubtitle").innerText = t.subtitle;
-        document.getElementById("closedBanner").innerText = t.closedBanner;
-        document.getElementById("lblName").innerHTML = t.lblName;
-        document.getElementById("playerName").placeholder = t.phName;
-        document.getElementById("lblPower").innerHTML = t.lblPower;
-        document.getElementById("playerPower").placeholder = t.phPower;
-        document.getElementById("hintPower").innerText = t.hintPower;
-        document.getElementById("lblLegion").innerHTML = t.lblLegion;
-        document.getElementById("optL1").innerText = t.optL1;
-        document.getElementById("optL2").innerText = t.optL2;
-        document.getElementById("lblAttendance").innerHTML = t.lblAttendance;
-        document.getElementById("optAttConfirmed").innerText = t.optAttConfirmed;
-        document.getElementById("optAttPartial").innerText = t.optAttPartial;
-        document.getElementById("optAttSub").innerText = t.optAttSub;
-        document.getElementById("lblVoice").innerHTML = t.lblVoice;
-        document.getElementById("optVoiceYes").innerText = t.optVoiceYes;
-        document.getElementById("optVoiceNo").innerText = t.optVoiceNo;
-        document.getElementById("lblNote").innerText = t.lblNote;
-        document.getElementById("playerNote").placeholder = t.phNote;
-        document.getElementById("btnSubmit").innerText = t.btnSubmit;
-        document.getElementById("uiRosterTitle").innerText = t.rosterTitle;
-        document.getElementById("btnRefreshRoster").innerText = t.btnRefresh;
-        document.getElementById("uiColL1").innerText = t.colL1;
-        document.getElementById("uiColL2").innerText = t.colL2;
+        document.getElementById("btnLangZh").classList.toggle("active", lang === "zh");
+        document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
 
-        if (cachedFormData) {
-          renderFormState(cachedFormData);
-        } else {
-          document.getElementById("deadlineBadge").innerText = t.loadingBadge;
+        const t = i18n[lang];
+        document.getElementById("txtLoading").textContent = t.loading;
+        document.getElementById("txtClosedTitle").textContent = t.closedTitle;
+        document.getElementById("txtClosedDesc").textContent = t.closedDesc;
+        document.getElementById("txtSuccessTitle").textContent = t.successTitle;
+        document.getElementById("txtSuccessDesc").textContent = t.successDesc;
+        document.getElementById("btnResubmit").textContent = t.resubmit;
+        document.getElementById("formSubtitle").textContent = t.subtitle;
+        document.getElementById("lblPlayerName").textContent = t.lblPlayerName;
+        document.getElementById("playerName").placeholder = t.phPlayerName;
+        document.getElementById("lblPlayerId").textContent = t.lblPlayerId;
+        document.getElementById("playerId").placeholder = t.phPlayerId;
+        document.getElementById("hintPlayerId").textContent = t.hintPlayerId;
+        document.getElementById("lblLegion").textContent = t.lblLegion;
+        document.getElementById("optLegion1").textContent = t.optLegion1;
+        document.getElementById("optLegion2").textContent = t.optLegion2;
+        document.getElementById("lblTimeSlot").textContent = t.lblTimeSlot;
+        document.getElementById("lblNote").textContent = t.lblNote;
+        document.getElementById("note").placeholder = t.phNote;
+        document.getElementById("submitBtn").textContent = t.submitBtn;
+
+        if (cachedFormDetail) {
+          renderFormState(cachedFormDetail);
         }
       }
 
-      async function loadActiveForm() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const queryFormId = urlParams.get("formId") || "";
-        const t = i18nDict[currentLang];
-
-        try {
-          const res = await fetch(
-            `${GAS_WEB_APP_URL}?action=getSignupData&formId=${encodeURIComponent(queryFormId)}&t=${Date.now()}`
-          );
-          const data = await res.json();
-          cachedFormData = data;
-          renderFormState(data);
-        } catch (err) {
-          document.getElementById("formTitle").innerText = t.loadFailTitle;
+      function formatLocalDeadline(rawDeadline) {
+        if (!rawDeadline) return { text: "", ms: NaN };
+        const dObj = new Date(rawDeadline);
+        const ms = dObj.getTime();
+        if (isNaN(ms)) {
+          return { text: String(rawDeadline), ms: NaN };
         }
+        const pad = (n) => String(n).padStart(2, "0");
+        const dateStr = `${dObj.getFullYear()}/${pad(dObj.getMonth() + 1)}/${pad(dObj.getDate())} ${pad(dObj.getHours())}:${pad(dObj.getMinutes())}`;
+        const offsetMin = -dObj.getTimezoneOffset();
+        const sign = offsetMin >= 0 ? "+" : "-";
+        const absH = Math.floor(Math.abs(offsetMin) / 60);
+        const absM = Math.abs(offsetMin) % 60;
+        const tzStr = absM > 0 ? `UTC${sign}${absH}:${pad(absM)}` : `UTC${sign}${absH}`;
+        return { text: `${dateStr} (${tzStr})`, ms };
       }
 
-      function renderFormState(data) {
-        const t = i18nDict[currentLang];
+      function renderFormState(form) {
+        cachedFormDetail = form;
+        const t = i18n[currentLang];
+        document.getElementById("loadingState").style.display = "none";
+        document.getElementById("formTitle").textContent = form.title;
 
-        if (!data.activeForm) {
-          document.getElementById("formTitle").innerText = t.noFormTitle;
-          document.getElementById("deadlineBadge").innerText = t.notOpenBadge;
-          document.getElementById("deadlineBadge").classList.add("closed");
-          document.getElementById("signupForm").style.display = "none";
-          return;
-        }
+        const { text: formattedDeadline, ms: deadlineMs } = formatLocalDeadline(form.deadline);
+        const banner = document.getElementById("deadlineBanner");
 
-        const form = data.activeForm;
-        currentFormId = form.formId;
-        document.getElementById("formTitle").innerText = form.title;
-
-        const dObj = new Date(form.deadline);
-        const deadlineMs = dObj.getTime();
-        let formattedDeadline = String(form.deadline);
-        
-        if (!isNaN(deadlineMs)) {
-          const pad = (n) => String(n).padStart(2, "0");
-          const dateStr = `${dObj.getFullYear()}/${pad(dObj.getMonth() + 1)}/${pad(dObj.getDate())} ${pad(dObj.getHours())}:${pad(dObj.getMinutes())}`;
-          // 自動抓取使用者設備的當地時區偏移，顯示為 UTC+8 / UTC-5 等格式
-          const offsetMin = -dObj.getTimezoneOffset();
-          const sign = offsetMin >= 0 ? "+" : "-";
-          const absH = Math.floor(Math.abs(offsetMin) / 60);
-          const absM = Math.abs(offsetMin) % 60;
-          const tzStr = absM > 0 ? `UTC${sign}${absH}:${pad(absM)}` : `UTC${sign}${absH}`;
-          formattedDeadline = `${dateStr} (${tzStr})`;
-        }
-        const isExpired =
-          form.status === "closed" || (!isNaN(deadlineMs) && Date.now() > deadlineMs);
-
-        const badge = document.getElementById("deadlineBadge");
-        if (isExpired) {
-          badge.innerText = t.expiredBadge(formattedDeadline);
-          badge.classList.add("closed");
-          document.getElementById("closedBanner").style.display = "block";
-          document.getElementById("signupForm").style.display = "none";
+        if (formattedDeadline) {
+          banner.style.display = "flex";
+          banner.textContent = `${t.deadlinePrefix}${formattedDeadline}`;
         } else {
-          badge.innerText = t.activeBadge(formattedDeadline);
-          badge.classList.remove("closed");
-          document.getElementById("closedBanner").style.display = "none";
+          banner.style.display = "none";
+        }
+
+        const isExpired = !isNaN(deadlineMs) && Date.now() > deadlineMs;
+        if (form.status !== "open" || isExpired) {
+          document.getElementById("signupForm").style.display = "none";
+          document.getElementById("closedState").style.display = "block";
+        } else {
+          document.getElementById("closedState").style.display = "none";
           document.getElementById("signupForm").style.display = "block";
         }
-
-        renderLiveRoster(data.responses || []);
       }
 
-      function renderLiveRoster(list) {
-        const t = i18nDict[currentLang];
-        const l1 = list
-          .filter((i) => i.legion === "LegionA")
-          .sort((a, b) => b.power - a.power);
-        const l2 = list
-          .filter((i) => i.legion === "LegionB")
-          .sort((a, b) => b.power - a.power);
+      async function initForm() {
+        setLang(currentLang);
+        const t = i18n[currentLang];
 
-        document.getElementById("countL1").innerText = t.unitPeople(l1.length);
-        document.getElementById("countL2").innerText = t.unitPeople(l2.length);
-
-        const buildHtml = (arr) => {
-          if (arr.length === 0) {
-            return `<div style="color:#64748b; font-size:0.8rem; text-align:center; padding:12px 0;">${t.emptyRoster}</div>`;
-          }
-          return arr
-            .map((p) => {
-              const subTag =
-                p.attendance === "sub"
-                  ? `<span class="tag-sub">${t.tagSub}</span>`
-                  : p.attendance === "partial"
-                    ? `<span class="tag-sub">${t.tagPartial}</span>`
-                    : "";
-              const micIcon =
-                p.voice === "yes" ? `<span class="tag-mic" title="${t.micTitle}">🎙️</span>` : "";
-              return `
-                <div class="player-item">
-                  <span>${p.playerName}${subTag}${micIcon}</span>
-                  <strong style="color:#34d399;">${p.power}</strong>
-                </div>
-              `;
-            })
-            .join("");
-        };
-
-        document.getElementById("listL1").innerHTML = buildHtml(l1);
-        document.getElementById("listL2").innerHTML = buildHtml(l2);
-      }
-
-      async function submitSignup(e) {
-        e.preventDefault();
-        const t = i18nDict[currentLang];
-        const powerVal = parseInt(document.getElementById("playerPower").value);
-        if (isNaN(powerVal) || powerVal <= 0 || powerVal > 50000) {
-          alert(t.powerAlert);
+        if (!formId) {
+          document.getElementById("loadingState").innerHTML = `<div class="status-icon">⚠️</div><h3>${t.errNoForm}</h3>`;
           return;
         }
 
-        const btn = document.getElementById("btnSubmit");
-        const resBox = document.getElementById("resultBox");
-        btn.disabled = true;
-        btn.innerText = t.btnSubmitting;
-        resBox.style.display = "none";
-
-        const payload = {
-          action: "submitSignup",
-          formId: currentFormId,
-          playerName: document.getElementById("playerName").value.trim(),
-          power: powerVal,
-          legion: document.getElementById("playerLegion").value,
-          attendance: document.getElementById("playerAttendance").value,
-          voice: document.getElementById("playerVoice").value,
-          note: document.getElementById("playerNote").value.trim()
-        };
-
         try {
-          const res = await fetch(GAS_WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
-          btn.disabled = false;
-          btn.innerText = t.btnSubmit;
-
-          if (data.status === "success") {
-            resBox.innerHTML = `✅ <strong>${data.message}</strong><br>${t.successSub}`;
-            resBox.style.display = "block";
-            loadActiveForm();
+          const res = await fetch(`${GAS_URL}?action=getSignupFormDetail&formId=${encodeURIComponent(formId)}&t=${Date.now()}`);
+          const result = await res.json();
+          if (result.status === "success" && result.form) {
+            renderFormState(result.form);
           } else {
-            alert(data.message || t.failAlert);
-            loadActiveForm();
+            document.getElementById("loadingState").style.display = "none";
+            document.getElementById("closedState").style.display = "block";
           }
         } catch (err) {
-          btn.disabled = false;
-          btn.innerText = t.btnSubmit;
-          alert(t.netAlert);
+          document.getElementById("loadingState").innerHTML = `<div class="status-icon">❌</div><h3>連線失敗，請重新整理</h3>`;
         }
       }
+
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        const t = i18n[currentLang];
+        const playerName = document.getElementById("playerName").value.trim();
+        const playerId = document.getElementById("playerId").value.trim();
+
+        if (!/^\d+$/.test(playerId)) {
+          alert(t.errInvalidId);
+          return;
+        }
+
+        const legion = document.querySelector('input[name="legion"]:checked').value;
+        const timeSlot = document.querySelector('input[name="timeSlot"]:checked').value;
+        const note = document.getElementById("note").value.trim();
+
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.textContent = t.submitting;
+
+        try {
+          const res = await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "submitSignup",
+              formId,
+              playerName,
+              playerId,
+              legion,
+              timeSlot,
+              note
+            })
+          });
+          const result = await res.json();
+          if (result.status === "success") {
+            document.getElementById("signupForm").style.display = "none";
+            document.getElementById("successState").style.display = "block";
+          } else {
+            alert(result.message || "提交失敗");
+          }
+        } catch (err) {
+          alert("網路連線異常，請稍後再試");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t.submitBtn;
+        }
+      }
+
+      function resetToForm() {
+        document.getElementById("successState").style.display = "none";
+        document.getElementById("signupForm").style.display = "block";
+      }
+
+      initForm();
     </script>
   </body>
 </html>
