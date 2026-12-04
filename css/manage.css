@@ -145,6 +145,7 @@ body {
   font-weight: 500;
   min-height: 18px;
 }
+
 /* 導覽列 */
 .top-navbar {
   background-color: var(--nav-bg);
@@ -278,12 +279,23 @@ body {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-color);
   font-size: 13px;
+  vertical-align: middle;
 }
 
 .data-table th {
   background-color: var(--bg-sub);
   font-weight: 600;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+code {
+  background-color: #f1f5f9;
+  color: #334155;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
 }
 
 /* 表單與按鈕 */
@@ -363,12 +375,6 @@ body {
   text-decoration: underline;
 }
 
-.error-text {
-  color: var(--danger);
-  font-size: 13px;
-  margin-top: 12px;
-}
-
 /* 彈窗 */
 .modal-overlay {
   position: fixed;
@@ -376,10 +382,12 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 1000;
+  padding: 16px;
 }
 
 .modal-card {
@@ -389,6 +397,7 @@ body {
   width: 100%;
   max-width: 400px;
   border: 1px solid var(--border-color);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
 }
 
 .modal-actions {
@@ -401,16 +410,246 @@ body {
 .text-center {
   text-align: center;
 }
+
 .status-badge {
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 11px;
 }
+
 .status-active {
   background: #def7ec;
   color: #03543f;
 }
+
 .status-deleted {
   background: #fde8e8;
   color: #9b1c1c;
+}
+
+/* ============================================================
+   報名表單區專用：現代極簡分段膠囊、平滑拉桿與精緻操作按鈕
+   ============================================================ */
+.signup-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+/* 軍團 1 / 軍團 2 分段膠囊切換器 */
+.legion-subtabs {
+  display: inline-flex;
+  background-color: #e2e8f0;
+  padding: 4px;
+  border-radius: 8px;
+  gap: 4px;
+}
+
+.subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.subtab-btn:hover {
+  color: #0f172a;
+}
+
+.subtab-btn.active-legion {
+  background-color: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+}
+
+/* 戰前 / 戰後模式平滑滑動拉桿 */
+.mode-switch-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mode-label {
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  user-select: none;
+}
+
+.mode-label.active-mode {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.switch-slider {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch-slider input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.slider-track {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #0f172a;
+  transition: background-color 0.25s ease;
+  border-radius: 999px;
+}
+
+.slider-track:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.switch-slider input:checked + .slider-track {
+  background-color: #d97706;
+}
+
+.switch-slider input:checked + .slider-track:before {
+  transform: translateX(20px);
+}
+
+/* 表格右側獨立操作按鈕 */
+.action-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.op-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.op-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.op-btn:active {
+  transform: translateY(0);
+}
+
+/* 選中狀態：允許進分配表 / 有出席 */
+.op-btn.selected-approve,
+.op-btn.selected-attended {
+  background-color: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+}
+
+/* 選中狀態：不進分配表 */
+.op-btn.selected-reject {
+  background-color: #f1f5f9;
+  border-color: #64748b;
+  color: #334155;
+  box-shadow: 0 0 0 1px rgba(100, 116, 139, 0.2);
+}
+
+/* 選中狀態：只有拿基本分 */
+.op-btn.selected-basic {
+  background-color: #fffbeb;
+  border-color: #f59e0b;
+  color: #b45309;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+}
+
+/* 選中狀態：沒出席 */
+.op-btn.selected-absent {
+  background-color: #fef2f2;
+  border-color: #ef4444;
+  color: #b91c1c;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
+}
+
+/* 整列狀態提示 */
+tr.row-rejected {
+  opacity: 0.55;
+  background-color: #f8fafc;
+}
+
+tr.row-absent {
+  background-color: #fef2f2;
+}
+
+tr.row-absent td:first-child {
+  border-left: 4px solid #ef4444;
+}
+
+.badge-absent-alert {
+  display: inline-block;
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
+.badge-history-warn {
+  display: inline-block;
+  background-color: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+  cursor: help;
 }
