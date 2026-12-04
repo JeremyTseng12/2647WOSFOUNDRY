@@ -5,6 +5,11 @@ let currentUser = null;
 let historyCache = [];
 let usersCache = [];
 
+// 報名表單區塊專用狀態
+let signupResponsesCache = [];
+let activeSignupLegion = "LegionA"; // "LegionA" 或 "LegionB"
+let operationMode = "pre"; // "pre" (戰前審核) 或 "post" (戰後點名)
+
 // 頁面初始化檢查登入狀態
 document.addEventListener("DOMContentLoaded", () => {
   const savedUser = sessionStorage.getItem("wos_admin_user");
@@ -161,14 +166,12 @@ async function loadHistoryData() {
         return;
       }
 
-      // 依試算表列號由新到舊獨立列出每一筆紀錄，不合併不同軍團
       const sortedRows = [...historyCache].sort((a, b) => b.rowIndex - a.rowIndex);
 
       tbody.innerHTML = sortedRows
         .map((item) => {
           let legionKey = item.activeLegion || item.legion || "";
 
-          // 若舊紀錄未標明 activeLegion，才從 legions 物件判斷單一所屬軍團
           if (!legionKey && item.legions) {
             if (item.legions.LegionB && !item.legions.LegionA) {
               legionKey = "LegionB";
@@ -234,8 +237,16 @@ async function changeRecordStatus(rowIndex, actionType) {
 }
 
 // ============================================================
-// 報名表單管理功能
+// 報名表單管理功能（彈窗建立 + 軍團 1/2 分頁 + 戰前/戰後操作拉桿）
 // ============================================================
+function openCreateFormModal() {
+  document.getElementById("createFormModal").style.display = "flex";
+}
+
+function closeCreateFormModal() {
+  document.getElementById("createFormModal").style.display = "none";
+}
+
 async function createNewSignupForm() {
   const title = document.getElementById("newFormTitle").value.trim();
   const deadline = document.getElementById("newFormDeadline").value;
@@ -260,6 +271,7 @@ async function createNewSignupForm() {
     if (data.status === "success") {
       document.getElementById("newFormTitle").value = "";
       document.getElementById("newFormDeadline").value = "";
+      closeCreateFormModal();
       loadManageSignupDetails(data.formId);
     }
   } catch (err) {
@@ -294,7 +306,7 @@ async function loadManageSignupDetails(selectedId = "") {
 
     if (!data.activeForm) {
       document.getElementById("manageSignupSummary").innerText = "目前尚未建立任何報名表單。";
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center">請先於上方建立新報名表單</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center">請點擊上方「＋ 新增報名表單」建立場次</td></tr>`;
       return;
     }
 
@@ -309,42 +321,187 @@ async function loadManageSignupDetails(selectedId = "") {
     statusBadge.innerText = isExpired ? "狀態：已截止" : "狀態：開放報名中";
     statusBadge.style.color = isExpired ? "#dc2626" : "#03543f";
 
-    const list = data.responses || [];
-    const l1Count = list.filter((r) => r.legion === "LegionA").length;
-    const l2Count = list.filter((r) => r.legion === "LegionB").length;
+    signupResponsesCache = data.responses || [];
+    const l1Count = signupResponsesCache.filter((r) => r.legion !== "LegionB").length;
+    const l2Count = signupResponsesCache.filter((r) => r.legion === "LegionB").length;
 
     document.getElementById("manageSignupSummary").innerHTML =
-      `總報名人數：<strong>${list.length}</strong> 人（軍團 1：<strong>${l1Count}</strong> 人 ｜ 軍團 2：<strong>${l2Count}</strong> 人）`;
+      `總報名人數：<strong>${signupResponsesCache.length}</strong> 人（軍團 1：<strong>${l1Count}</strong> 人 ｜ 軍團 2：<strong>${l2Count}</strong> 人）`;
 
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center">目前尚無成員填寫此表單</td></tr>`;
-      return;
-    }
-
-    const attMap = {
-      confirmed: '<span class="status-badge status-active">確定準時</span>',
-      partial: '<span class="status-badge" style="background:#fef3c7; color:#92400e;">遲到 / 早退</span>',
-      sub: '<span class="status-badge status-deleted">可排替補</span>',
-    };
-
-    tbody.innerHTML = list
-      .sort((a, b) => b.power - a.power)
-      .map(
-        (r) => `
-          <tr>
-            <td>${r.legion === "LegionB" ? "⚔️ 軍團 2" : "🛡️ 軍團 1"}</td>
-            <td><strong>${r.playerName}</strong></td>
-            <td><strong>${r.power.toLocaleString()}</strong></td>
-            <td>${attMap[r.attendance] || r.attendance}</td>
-            <td>${r.voice === "yes" ? "🎙️ 可以" : "🔇 無法語音"}</td>
-            <td>${r.note || "-"}</td>
-            <td style="color: var(--text-muted); font-size: 12px;">${r.submitTime}</td>
-          </tr>
-        `
-      )
-      .join("");
+    renderManageSignupTable();
   } catch (err) {
     tbody.innerHTML = `<tr><td colspan="7" class="text-center">讀取失敗</td></tr>`;
+  }
+}
+
+function switchSignupLegion(legion) {
+  activeSignupLegion = legion;
+  document
+    .getElementById("subtabLegionA")
+    .classList.toggle("active-legion", legion === "LegionA");
+  document
+    .getElementById("subtabLegionB")
+    .classList.toggle("active-legion", legion === "LegionB");
+  renderManageSignupTable();
+}
+
+function toggleOperationMode() {
+  const isPost = document.getElementById("operationModeToggle").checked;
+  setOperationMode(isPost ? "post" : "pre");
+}
+
+function setOperationMode(mode) {
+  operationMode = mode;
+  document.getElementById("operationModeToggle").checked = mode === "post";
+
+  document
+    .getElementById("lblModePre")
+    .classList.toggle("active-mode", mode === "pre");
+  document
+    .getElementById("lblModePost")
+    .classList.toggle("active-mode", mode === "post");
+
+  document.getElementById("thOperationCol").textContent =
+    mode === "pre"
+      ? "戰前操作（是否進分配表）"
+      : "戰後操作（出席點名）";
+
+  renderManageSignupTable();
+}
+
+function renderManageSignupTable() {
+  const tbody = document.getElementById("manageSignupTableBody");
+
+  const listA = signupResponsesCache.filter((r) => r.legion !== "LegionB");
+  const listB = signupResponsesCache.filter((r) => r.legion === "LegionB");
+
+  document.getElementById("countLegionA").textContent = listA.length;
+  document.getElementById("countLegionB").textContent = listB.length;
+
+  const targetList = activeSignupLegion === "LegionB" ? listB : listA;
+
+  if (targetList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center">此軍團目前尚無成員填寫</td></tr>`;
+    return;
+  }
+
+  const attMap = {
+    confirmed: '<span class="status-badge status-active">確定準時</span>',
+    full: '<span class="status-badge status-active">確定準時</span>',
+    partial: '<span class="status-badge" style="background:#fef3c7; color:#92400e;">遲到 / 早退</span>',
+    sub: '<span class="status-badge status-deleted">可排替補</span>',
+  };
+
+  tbody.innerHTML = [...targetList]
+    .sort((a, b) => (b.power || 0) - (a.power || 0))
+    .map((r) => {
+      const isRejected = r.preStatus === "rejected";
+      const isAbsent = r.postStatus === "absent";
+
+      const rowClasses = [];
+      if (isRejected) rowClasses.push("row-rejected");
+      if (isAbsent) rowClasses.push("row-absent");
+
+      let badgesHtml = "";
+      if (isRejected) {
+        badgesHtml += `<span class="badge-absent-alert" style="background:#e5e7eb; border-color:#9ca3af; color:#374151;">🚫 不進分配表</span>`;
+      }
+      if (isAbsent) {
+        badgesHtml += `<span class="badge-absent-alert">❌ 沒出席</span>`;
+      }
+      if (r.hasAbsentHistory) {
+        const pastList = (r.absentForms || []).join("、");
+        badgesHtml += `<span class="badge-history-warn" title="過往未出席場次：${pastList}">🚨 曾未出席</span>`;
+      }
+
+      let opButtonsHtml = "";
+      if (operationMode === "pre") {
+        opButtonsHtml = `
+          <div class="action-btn-group">
+            <button
+              type="button"
+              class="op-btn ${r.preStatus !== "rejected" ? "selected-approve" : ""}"
+              onclick="updateSignupReview(${r.rowIndex}, 'pre', 'approved')"
+            >
+              ✅ 進分配表
+            </button>
+            <button
+              type="button"
+              class="op-btn ${r.preStatus === "rejected" ? "selected-reject" : ""}"
+              onclick="updateSignupReview(${r.rowIndex}, 'pre', 'rejected')"
+            >
+              🚫 不進分配表
+            </button>
+          </div>
+        `;
+      } else {
+        opButtonsHtml = `
+          <div class="action-btn-group">
+            <button
+              type="button"
+              class="op-btn ${r.postStatus === "attended" ? "selected-attended" : ""}"
+              onclick="updateSignupReview(${r.rowIndex}, 'post', 'attended')"
+            >
+              ✅ 有出席
+            </button>
+            <button
+              type="button"
+              class="op-btn ${r.postStatus === "basic" ? "selected-basic" : ""}"
+              onclick="updateSignupReview(${r.rowIndex}, 'post', 'basic')"
+            >
+              ⚠️ 只有拿基本分
+            </button>
+            <button
+              type="button"
+              class="op-btn ${r.postStatus === "absent" ? "selected-absent" : ""}"
+              onclick="updateSignupReview(${r.rowIndex}, 'post', 'absent')"
+            >
+              ❌ 沒出席
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <tr class="${rowClasses.join(" ")}">
+          <td><strong>${r.playerName}</strong>${badgesHtml}</td>
+          <td><code>${r.playerId || "-"}</code></td>
+          <td><strong>${(r.power || 0).toLocaleString()}</strong></td>
+          <td>${attMap[r.attendance] || r.attendance || "-"}</td>
+          <td>${r.voice === "yes" ? "🎙️ 可以" : "🔇 無法語音"}</td>
+          <td>${r.note || "-"}</td>
+          <td>${opButtonsHtml}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+async function updateSignupReview(rowIndex, reviewType, value) {
+  const target = signupResponsesCache.find((item) => item.rowIndex === rowIndex);
+  if (target) {
+    if (reviewType === "pre") target.preStatus = value;
+    if (reviewType === "post") target.postStatus = value;
+    renderManageSignupTable();
+  }
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "updateSignupReview",
+        rowIndex,
+        reviewType,
+        value,
+      }),
+    });
+    const data = await res.json();
+    if (data.status !== "success") {
+      alert(data.message || "狀態儲存失敗");
+      loadManageSignupDetails();
+    }
+  } catch (err) {
+    alert("連線錯誤，請重新整理確認");
   }
 }
 
@@ -381,7 +538,7 @@ async function updateFormDeadline(statusOverride) {
 
 function copySignupLink() {
   const formId = document.getElementById("manageFormSelect").value;
-  const url = `https://jeremytseng12.github.io/2647WOSFOUNDRY/signup.html${
+  const url = `https://jeremytseng12.github.io/2647WOSFOUNDRY/signup${
     formId ? `?formId=${formId}` : ""
   }`;
   navigator.clipboard.writeText(url);
