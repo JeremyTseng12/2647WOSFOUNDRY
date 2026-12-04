@@ -3,7 +3,7 @@
    ============================================================ */
 
 const GAS_WEB_APP_URL =
-  "https://script.google.com/macros/s/AKfycbwxziUCy_pxs_zgKcP2zML8_51yHpGnFwKcdsPNspfHEFZS3b6JpjEWCwycXoqP34oS/exec";
+  "https://script.google.com/macros/s/AKfycbyFheEVeNFrvuEzv8wdmEyIVbV6gEBteKanIAG9KiTeEBCu6OywvuRVM3i4-9-d-16E/exec";
 
 let currentUser = null;
 
