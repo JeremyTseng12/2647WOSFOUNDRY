@@ -1,23 +1,12 @@
-/* ============================================================
-   2647 WOS FOUNDRY v3.0 - 管理員後台控制邏輯 (manage.js)
-   ============================================================ */
-
 const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx-4xvziaIiJArAbvVuMaMx4s5ZQ-JETLAu-rSC1j-9n-FS6fDJjvh4HbqjzPwrc4hY/exec";
 
 let currentUser = null;
 let historyCache = [];
-let formsCache = [];
+let usersCache = [];
 
-let currentViewingFormId = "";
-let currentViewingFormTitle = "";
-let currentSignupsCache = [];
-let activeSignupLegion = "LegionA";
-let operationMode = "pre"; // "pre" 或 "post"
-
-window.addEventListener("DOMContentLoaded", () => {
-  bindStaticEvents();
-
+// 頁面初始化檢查登入狀態
+document.addEventListener("DOMContentLoaded", () => {
   const savedUser = sessionStorage.getItem("wos_admin_user");
   if (savedUser) {
     currentUser = JSON.parse(savedUser);
@@ -25,166 +14,135 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-function bindStaticEvents() {
-  // 登入與登出
-  document
-    .getElementById("adminLoginForm")
-    ?.addEventListener("submit", handleAdminLogin);
-  document
-    .getElementById("btnLogout")
-    ?.addEventListener("click", handleLogout);
-
-  // 主分頁切換
-  document.querySelectorAll(".sub-nav .tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-tab");
-      document
-        .querySelectorAll(".tab-panel")
-        .forEach((p) => p.classList.remove("active"));
-      document
-        .querySelectorAll(".sub-nav .tab-btn")
-        .forEach((b) => b.classList.remove("active"));
-      document.getElementById(targetId)?.classList.add("active");
-      btn.classList.add("active");
-    });
-  });
-
-  // 重新整理按鈕
-  document
-    .getElementById("btnRefreshHistory")
-    ?.addEventListener("click", loadHistoryData);
-  document
-    .getElementById("btnRefreshForms")
-    ?.addEventListener("click", loadFormsData);
-  document
-    .getElementById("btnRefreshSignups")
-    ?.addEventListener("click", reloadCurrentSignups);
-
-  // 新增報名表單 Modal
-  document
-    .getElementById("btnOpenCreateModal")
-    ?.addEventListener("click", () => {
-      document.getElementById("createFormModal").style.display = "flex";
-    });
-  document
-    .getElementById("btnCloseCreateModal")
-    ?.addEventListener("click", () => {
-      document.getElementById("createFormModal").style.display = "none";
-    });
-  document
-    .getElementById("createSignupForm")
-    ?.addEventListener("submit", handleCreateForm);
-
-  // 軍團 1 / 軍團 2 子分頁
-  document
-    .getElementById("subtabLegionA")
-    ?.addEventListener("click", () => switchSignupLegion("LegionA"));
-  document
-    .getElementById("subtabLegionB")
-    ?.addEventListener("click", () => switchSignupLegion("LegionB"));
-
-  // 戰前 / 戰後拉桿切換
-  document
-    .getElementById("operationModeToggle")
-    ?.addEventListener("change", (e) => {
-      setOperationMode(e.target.checked ? "post" : "pre");
-    });
-  document
-    .getElementById("lblModePre")
-    ?.addEventListener("click", () => setOperationMode("pre"));
-  document
-    .getElementById("lblModePost")
-    ?.addEventListener("click", () => setOperationMode("post"));
-
-  // 帳號管理
-  document
-    .getElementById("createAccountForm")
-    ?.addEventListener("submit", handleCreateAccount);
-}
-
-// 處理管理員登入（同時相容 password 與 passkey 欄位）
-async function handleAdminLogin(e) {
-  e.preventDefault();
+// 登入處理
+async function handleLogin() {
   const account = document.getElementById("loginAccount").value.trim();
-  const password = document.getElementById("loginPassword").value.trim();
-  const errEl = document.getElementById("loginErrorMsg");
-  const btn = document.getElementById("btnLoginSubmit");
+  const passkey = document.getElementById("loginPasskey").value.trim();
+  const errorEl = document.getElementById("loginError");
 
-  if (errEl) errEl.textContent = "";
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "驗證中...";
+  if (!account || !passkey) {
+    errorEl.textContent = "請輸入帳號與密碼";
+    return;
   }
+
+  errorEl.textContent = "驗證中...";
 
   try {
     const response = await fetch(GAS_URL, {
       method: "POST",
-      body: JSON.stringify({
-        action: "login",
-        account: account,
-        password: password,
-        passkey: password,
-      }),
+      body: JSON.stringify({ action: "login", account, passkey }),
     });
     const result = await response.json();
 
     if (result.status === "success") {
-      currentUser = result.user || {
-        account: result.account || account,
-        displayName: result.displayName || account,
-        role: result.role || "R4",
-      };
+      currentUser = result.user;
       sessionStorage.setItem("wos_admin_user", JSON.stringify(currentUser));
       initDashboard();
     } else {
-      const msg = result.message || "帳號或密碼錯誤";
-      if (errEl) errEl.textContent = msg;
-      else alert(msg);
+      errorEl.textContent = result.message || "登入失敗";
     }
   } catch (err) {
-    const msg = "連線失敗，請檢查網路或 GAS 部署狀態";
-    if (errEl) errEl.textContent = msg;
-    else alert(msg);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "登入系統";
-    }
+    errorEl.textContent = "連線錯誤，請稍後再試";
   }
 }
 
+// 登出
 function handleLogout() {
   sessionStorage.removeItem("wos_admin_user");
-  location.reload();
+  currentUser = null;
+  document.getElementById("mainApp").style.display = "none";
+  document.getElementById("loginOverlay").style.display = "flex";
 }
 
-function initDashboard() {
-  const loginBox = document.getElementById("loginContainer");
-  const dashBox = document.getElementById("dashboardWrapper");
-  if (loginBox) loginBox.style.display = "none";
-  if (dashBox) dashBox.style.display = "block";
+// 初始化後台
+async function initDashboard() {
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("mainApp").style.display = "block";
 
-  const userNameEl = document.getElementById("navUserName");
-  const userRoleEl = document.getElementById("navUserRole");
-  if (userNameEl) userNameEl.textContent = currentUser.displayName || currentUser.account;
-  if (userRoleEl) userRoleEl.textContent = currentUser.role || "R4";
+  document.getElementById("userNameDisplay").textContent =
+    currentUser.displayName;
+  document.getElementById("userRoleBadge").textContent =
+    currentUser.role === "supreme" ? "最高管理員" : "管理員";
 
-  if (currentUser.role !== "R5") {
-    const navAcc = document.getElementById("navAccountsBtn");
-    if (navAcc) navAcc.style.display = "none";
+  if (currentUser.role !== "supreme") {
+    document
+      .querySelectorAll(".supreme-only")
+      .forEach((el) => (el.style.display = "none"));
   }
 
-  loadHistoryData();
-  loadFormsData();
-  if (currentUser.role === "R5") {
-    loadAccountsData();
+  loadDashboardStats();
+}
+
+// 快速載入總覽統計
+async function loadDashboardStats() {
+  const elRecords = document.getElementById("statTotalRecords");
+  const elUsers = document.getElementById("statTotalUsers");
+  const elStatus = document.getElementById("statSystemStatus");
+
+  elRecords.textContent = "載入中...";
+  elUsers.textContent = "載入中...";
+  elStatus.textContent = "載入中...";
+
+  try {
+    const res = await fetch(`${GAS_URL}?action=getDashboardSummary`);
+    const data = await res.json();
+
+    if (data.status === "success") {
+      elRecords.textContent = data.totalRecords;
+      elUsers.textContent = data.totalUsers;
+
+      const statusMap = {
+        active: "正常運行",
+        maintenance: "系統維護中",
+        offline: "伺服器離線",
+      };
+      elStatus.textContent = statusMap[data.systemStatus] || "正常運行";
+
+      if (currentUser.role === "supreme") {
+        const sel = document.getElementById("configSystemStatus");
+        const ann = document.getElementById("configAnnouncement");
+        if (sel) sel.value = data.systemStatus;
+        if (ann) ann.value = data.announcement;
+      }
+    }
+  } catch (err) {
+    elRecords.textContent = "-";
+    elUsers.textContent = "-";
+    elStatus.textContent = "讀取失敗";
   }
 }
 
-/* ================= 1. 歷史分配紀錄管理 ================= */
+// 切換頁籤
+function switchTab(tabName, btnEl) {
+  document
+    .querySelectorAll(".tab-panel")
+    .forEach((p) => p.classList.remove("active"));
+  document
+    .querySelectorAll(".tab-btn")
+    .forEach((b) => b.classList.remove("active"));
+
+  if (btnEl) btnEl.classList.add("active");
+
+  if (tabName === "dashboard") {
+    document.getElementById("tabDashboard").classList.add("active");
+    loadDashboardStats();
+  } else if (tabName === "history") {
+    document.getElementById("tabHistory").classList.add("active");
+    loadHistoryData();
+  } else if (tabName === "signup") {
+    document.getElementById("tabSignup").classList.add("active");
+    loadManageSignupDetails();
+  } else if (tabName === "users") {
+    document.getElementById("tabUsers").classList.add("active");
+    loadUsersData();
+  } else if (tabName === "config") {
+    document.getElementById("tabConfig").classList.add("active");
+  }
+}
+
+// 載入歷史紀錄（軍團 1 與軍團 2 各自獨立列顯示，不合併）
 async function loadHistoryData() {
   const tbody = document.getElementById("historyTableBody");
-  if (!tbody) return;
   tbody.innerHTML = `<tr><td colspan="7" class="text-center">資料載入中...</td></tr>`;
 
   try {
@@ -195,29 +153,41 @@ async function loadHistoryData() {
 
     if (result.status === "success" || result.history) {
       historyCache = result.history || [];
-      const statEl = document.getElementById("statTotalRecords");
-      if (statEl) {
-        statEl.textContent = historyCache.filter((h) => h.status !== "deleted").length;
-      }
+      document.getElementById("statTotalRecords").textContent =
+        historyCache.filter((h) => h.status !== "deleted").length;
 
       if (historyCache.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center">目前無任何紀錄</td></tr>`;
         return;
       }
 
+      // 依試算表列號由新到舊獨立列出每一筆紀錄，不合併不同軍團
       const sortedRows = [...historyCache].sort((a, b) => b.rowIndex - a.rowIndex);
 
       tbody.innerHTML = sortedRows
         .map((item) => {
-          const legionText =
-            item.activeLegion === "LegionB" ? "⚔️ 軍團 2" : "🛡️ 軍團 1";
+          let legionKey = item.activeLegion || item.legion || "";
+
+          // 若舊紀錄未標明 activeLegion，才從 legions 物件判斷單一所屬軍團
+          if (!legionKey && item.legions) {
+            if (item.legions.LegionB && !item.legions.LegionA) {
+              legionKey = "LegionB";
+            } else {
+              legionKey = "LegionA";
+            }
+          }
+
+          const legionBadge =
+            legionKey === "LegionB"
+              ? '<span class="status-badge" style="background:rgba(255,85,0,0.15); border:1px solid #ff5500; color:#ff5500;">⚔️ 軍團 2</span>'
+              : '<span class="status-badge" style="background:rgba(0,170,255,0.15); border:1px solid #00aaff; color:#00aaff;">🛡️ 軍團 1</span>';
 
           return `
             <tr>
               <td>${item.rowIndex}</td>
               <td>${item.updateTime || "-"}</td>
-              <td><strong>${item.title || "無標題"}</strong></td>
-              <td>${legionText}</td>
+              <td>${item.title || "無標題"}</td>
+              <td>${legionBadge}</td>
               <td>${item.author || "指揮官"}</td>
               <td>
                 <span class="status-badge ${item.status === "deleted" ? "status-deleted" : "status-active"}">
@@ -227,8 +197,8 @@ async function loadHistoryData() {
               <td>
                 ${
                   item.status === "deleted"
-                    ? `<button type="button" class="btn-secondary" onclick="changeRecordStatus(${item.rowIndex}, 'restoreRecord')">還原</button>`
-                    : `<button type="button" class="btn-danger" onclick="changeRecordStatus(${item.rowIndex}, 'deleteRecord')">停用</button>`
+                    ? `<button class="btn-secondary" onclick="changeRecordStatus(${item.rowIndex}, 'restoreRecord')">還原</button>`
+                    : `<button class="btn-danger" onclick="changeRecordStatus(${item.rowIndex}, 'deleteRecord')">停用</button>`
                 }
               </td>
             </tr>
@@ -241,6 +211,7 @@ async function loadHistoryData() {
   }
 }
 
+// 變更紀錄狀態 (軟刪除 / 還原)
 async function changeRecordStatus(rowIndex, actionType) {
   try {
     const response = await fetch(GAS_URL, {
@@ -262,418 +233,309 @@ async function changeRecordStatus(rowIndex, actionType) {
   }
 }
 
-/* ================= 2. 戰前報名表單與點名管理 ================= */
-async function handleCreateForm(e) {
-  e.preventDefault();
+// ============================================================
+// 報名表單管理功能
+// ============================================================
+async function createNewSignupForm() {
   const title = document.getElementById("newFormTitle").value.trim();
-  const rawDeadline = document.getElementById("newFormDeadline").value;
-  const deadline = rawDeadline ? new Date(rawDeadline).toISOString() : "";
+  const deadline = document.getElementById("newFormDeadline").value;
 
-  try {
-    const response = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "createSignupForm",
-        title: title,
-        deadline: deadline,
-        creator: currentUser.account,
-      }),
-    });
-    const result = await response.json();
-    if (result.status === "success") {
-      alert("報名表單建立成功！");
-      document.getElementById("createSignupForm").reset();
-      document.getElementById("createFormModal").style.display = "none";
-      loadFormsData();
-    } else {
-      alert(result.message || "建立失敗");
-    }
-  } catch (err) {
-    alert("連線錯誤");
-  }
-}
-
-async function loadFormsData() {
-  const tbody = document.getElementById("formsTableBody");
-  if (!tbody) return;
-  tbody.innerHTML = `<tr><td colspan="5" class="text-center">表單載入中...</td></tr>`;
-
-  try {
-    const response = await fetch(
-      `${GAS_URL}?action=getSignupForms&t=${Date.now()}`
-    );
-    const result = await response.json();
-
-    if (result.status === "success") {
-      formsCache = result.forms || [];
-      const statOpenEl = document.getElementById("statOpenForms");
-      if (statOpenEl) {
-        statOpenEl.textContent = formsCache.filter((f) => f.status === "open").length;
-      }
-
-      if (formsCache.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center">尚未建立任何報名表單</td></tr>`;
-        return;
-      }
-
-      const baseUrl = window.location.href.substring(
-        0,
-        window.location.href.lastIndexOf("/")
-      );
-
-      tbody.innerHTML = formsCache
-        .slice()
-        .reverse()
-        .map((f) => {
-          const shareUrl = `${baseUrl}/signup?formId=${f.formId}`;
-          const dObj = new Date(f.deadline);
-          const dlText = !isNaN(dObj.getTime())
-            ? dObj.toLocaleString("zh-TW", { hour12: false })
-            : String(f.deadline || "-");
-
-          return `
-            <tr>
-              <td><strong>${f.title}</strong></td>
-              <td>${dlText}</td>
-              <td>${f.count} 人</td>
-              <td>
-                <span class="status-badge ${f.status === "open" ? "status-active" : "status-deleted"}">
-                  ${f.status === "open" ? "開放中" : "已關閉"}
-                </span>
-              </td>
-              <td>
-                <div class="action-btn-group">
-                  <button type="button" class="btn-primary" onclick="copyShareLink('${shareUrl}')">複製連結</button>
-                  <button type="button" class="btn-secondary" onclick="viewSignups('${f.formId}', '${f.title.replace(/'/g, "\\'")}')">檢視與點名</button>
-                  ${
-                    f.status === "open"
-                      ? `<button type="button" class="btn-danger" onclick="toggleFormStatus('${f.formId}', 'closed')">關閉</button>`
-                      : `<button type="button" class="btn-secondary" onclick="toggleFormStatus('${f.formId}', 'open')">重開</button>`
-                  }
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-  } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" class="text-center">讀取失敗</td></tr>`;
-  }
-}
-
-function copyShareLink(url) {
-  navigator.clipboard.writeText(url).then(() => {
-    alert("已複製報名專屬連結：\n" + url);
-  });
-}
-
-async function toggleFormStatus(formId, newStatus) {
-  try {
-    const response = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "toggleFormStatus",
-        formId: formId,
-        status: newStatus,
-      }),
-    });
-    const result = await response.json();
-    if (result.status === "success") {
-      loadFormsData();
-    }
-  } catch (err) {
-    alert("操作失敗");
-  }
-}
-
-async function viewSignups(formId, title) {
-  currentViewingFormId = formId;
-  currentViewingFormTitle = title;
-
-  const section = document.getElementById("signupDetailSection");
-  if (section) section.style.display = "block";
-  const titleEl = document.getElementById("signupDetailTitle");
-  if (titleEl) titleEl.textContent = `📊 「${title}」報名與出席核對`;
-
-  await reloadCurrentSignups();
-  section?.scrollIntoView({ behavior: "smooth" });
-}
-
-async function reloadCurrentSignups() {
-  if (!currentViewingFormId) return;
-  const tbody = document.getElementById("signupsTableBody");
-  if (!tbody) return;
-  tbody.innerHTML = `<tr><td colspan="6" class="text-center">讀取報名資料中...</td></tr>`;
-
-  try {
-    const response = await fetch(
-      `${GAS_URL}?action=getSignups&formId=${encodeURIComponent(currentViewingFormId)}&t=${Date.now()}`
-    );
-    const result = await response.json();
-
-    if (result.status === "success") {
-      currentSignupsCache = result.signups || [];
-      renderSignupsTable();
-    }
-  } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center">讀取失敗</td></tr>`;
-  }
-}
-
-function switchSignupLegion(legion) {
-  activeSignupLegion = legion;
-  document
-    .getElementById("subtabLegionA")
-    ?.classList.toggle("active-legion", legion === "LegionA");
-  document
-    .getElementById("subtabLegionB")
-    ?.classList.toggle("active-legion", legion === "LegionB");
-  renderSignupsTable();
-}
-
-function setOperationMode(mode) {
-  operationMode = mode;
-  const toggleEl = document.getElementById("operationModeToggle");
-  if (toggleEl) toggleEl.checked = mode === "post";
-
-  document
-    .getElementById("lblModePre")
-    ?.classList.toggle("active-mode", mode === "pre");
-  document
-    .getElementById("lblModePost")
-    ?.classList.toggle("active-mode", mode === "post");
-
-  const thEl = document.getElementById("thOperationCol");
-  if (thEl) {
-    thEl.textContent =
-      mode === "pre"
-        ? "戰前操作（是否進分配表）"
-        : "戰後操作（實際出席點名）";
-  }
-
-  renderSignupsTable();
-}
-
-function renderSignupsTable() {
-  const tbody = document.getElementById("signupsTableBody");
-  if (!tbody) return;
-
-  const listA = currentSignupsCache.filter((s) => s.legion !== "LegionB");
-  const listB = currentSignupsCache.filter((s) => s.legion === "LegionB");
-
-  const countAEl = document.getElementById("countLegionA");
-  const countBEl = document.getElementById("countLegionB");
-  if (countAEl) countAEl.textContent = listA.length;
-  if (countBEl) countBEl.textContent = listB.length;
-
-  const targetList = activeSignupLegion === "LegionB" ? listB : listA;
-
-  if (targetList.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center">此軍團目前尚無報名資料</td></tr>`;
+  if (!title || !deadline) {
+    alert("請填寫場次標題與報名截止時間！");
     return;
   }
 
-  tbody.innerHTML = targetList
-    .map((s, idx) => {
-      const isRejected = s.preStatus === "rejected";
-      const isAbsent = s.postStatus === "absent";
-
-      const rowClasses = [];
-      if (isRejected) rowClasses.push("row-rejected");
-      if (isAbsent) rowClasses.push("row-absent");
-
-      let badgesHtml = "";
-      if (isRejected) {
-        badgesHtml += `<span class="badge-absent-alert" style="background:#e5e7eb; border-color:#9ca3af; color:#374151;">🚫 不進分配表</span>`;
-      }
-      if (isAbsent) {
-        badgesHtml += `<span class="badge-absent-alert">❌ 本場沒出席</span>`;
-      }
-      if (s.hasAbsentHistory) {
-        const pastList = (s.absentForms || []).join("、");
-        badgesHtml += `<span class="badge-history-warn" title="過往未出席場次：${pastList}">🚨 曾有未出席紀錄</span>`;
-      }
-
-      const infoText = s.power
-        ? `${s.power} (${s.attendance === "sub" ? "替補" : s.attendance === "partial" ? "遲到/早退" : "正選"})`
-        : s.timeSlot || "-";
-
-      let opButtonsHtml = "";
-      if (operationMode === "pre") {
-        opButtonsHtml = `
-          <div class="action-btn-group">
-            <button
-              type="button"
-              class="op-btn ${s.preStatus !== "rejected" ? "selected-approve" : ""}"
-              onclick="updateSignupReview(${s.rowIndex}, 'pre', 'approved')"
-            >
-              ✅ 允許進分配表
-            </button>
-            <button
-              type="button"
-              class="op-btn ${s.preStatus === "rejected" ? "selected-reject" : ""}"
-              onclick="updateSignupReview(${s.rowIndex}, 'pre', 'rejected')"
-            >
-              🚫 不進分配表
-            </button>
-          </div>
-        `;
-      } else {
-        opButtonsHtml = `
-          <div class="action-btn-group">
-            <button
-              type="button"
-              class="op-btn ${s.postStatus === "attended" ? "selected-attended" : ""}"
-              onclick="updateSignupReview(${s.rowIndex}, 'post', 'attended')"
-            >
-              ✅ 有出席
-            </button>
-            <button
-              type="button"
-              class="op-btn ${s.postStatus === "basic" ? "selected-basic" : ""}"
-              onclick="updateSignupReview(${s.rowIndex}, 'post', 'basic')"
-            >
-              ⚠️ 只有拿基本分
-            </button>
-            <button
-              type="button"
-              class="op-btn ${s.postStatus === "absent" ? "selected-absent" : ""}"
-              onclick="updateSignupReview(${s.rowIndex}, 'post', 'absent')"
-            >
-              ❌ 沒出席
-            </button>
-          </div>
-        `;
-      }
-
-      return `
-        <tr class="${rowClasses.join(" ")}">
-          <td>${idx + 1}</td>
-          <td><strong>${s.playerName}</strong>${badgesHtml}</td>
-          <td><code>${s.playerId || "未填"}</code></td>
-          <td>${infoText}</td>
-          <td>${s.note || "-"}</td>
-          <td>${opButtonsHtml}</td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-async function updateSignupReview(rowIndex, reviewType, value) {
-  const target = currentSignupsCache.find((item) => item.rowIndex === rowIndex);
-  if (target) {
-    if (reviewType === "pre") target.preStatus = value;
-    if (reviewType === "post") target.postStatus = value;
-    renderSignupsTable();
-  }
-
   try {
-    const response = await fetch(GAS_URL, {
+    const res = await fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify({
-        action: "updateSignupReview",
-        rowIndex: rowIndex,
-        reviewType: reviewType,
-        value: value,
+        action: "createSignupForm",
+        title,
+        deadline,
+        createdBy: currentUser ? currentUser.displayName : "管理員",
       }),
     });
-    const result = await response.json();
-    if (result.status !== "success") {
-      alert(result.message || "狀態儲存失敗");
-      reloadCurrentSignups();
+    const data = await res.json();
+    alert(data.message || "建立完成！");
+    if (data.status === "success") {
+      document.getElementById("newFormTitle").value = "";
+      document.getElementById("newFormDeadline").value = "";
+      loadManageSignupDetails(data.formId);
     }
   } catch (err) {
-    alert("連線錯誤，請重新整理確認");
+    alert("建立表單失敗，請檢查網路連線");
   }
 }
 
-/* ================= 3. 帳號管理 (僅限 R5) ================= */
-async function loadAccountsData() {
-  const tbody = document.getElementById("accountsTableBody");
-  if (!tbody) return;
+async function loadManageSignupDetails(selectedId = "") {
+  const selectEl = document.getElementById("manageFormSelect");
+  const tbody = document.getElementById("manageSignupTableBody");
+  const queryId = selectedId || (selectEl ? selectEl.value : "");
+
+  tbody.innerHTML = `<tr><td colspan="7" class="text-center">資料載入中...</td></tr>`;
+
+  try {
+    const res = await fetch(
+      `${GAS_URL}?action=getSignupData&formId=${encodeURIComponent(queryId)}&t=${Date.now()}`
+    );
+    const data = await res.json();
+
+    if (selectEl && data.forms) {
+      selectEl.innerHTML = "";
+      for (let i = data.forms.length - 1; i >= 0; i--) {
+        const f = data.forms[i];
+        const opt = document.createElement("option");
+        opt.value = f.formId;
+        opt.innerText = `${f.title} (${f.status === "closed" ? "已截止" : "開放中"})`;
+        selectEl.appendChild(opt);
+      }
+      if (data.activeForm) selectEl.value = data.activeForm.formId;
+    }
+
+    if (!data.activeForm) {
+      document.getElementById("manageSignupSummary").innerText = "目前尚未建立任何報名表單。";
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center">請先於上方建立新報名表單</td></tr>`;
+      return;
+    }
+
+    const form = data.activeForm;
+    document.getElementById("editFormDeadline").value = form.deadline;
+
+    const deadlineMs = new Date(form.deadline).getTime();
+    const isExpired =
+      form.status === "closed" || (!isNaN(deadlineMs) && Date.now() > deadlineMs);
+
+    const statusBadge = document.getElementById("manageFormStatusBadge");
+    statusBadge.innerText = isExpired ? "狀態：已截止" : "狀態：開放報名中";
+    statusBadge.style.color = isExpired ? "#dc2626" : "#03543f";
+
+    const list = data.responses || [];
+    const l1Count = list.filter((r) => r.legion === "LegionA").length;
+    const l2Count = list.filter((r) => r.legion === "LegionB").length;
+
+    document.getElementById("manageSignupSummary").innerHTML =
+      `總報名人數：<strong>${list.length}</strong> 人（軍團 1：<strong>${l1Count}</strong> 人 ｜ 軍團 2：<strong>${l2Count}</strong> 人）`;
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center">目前尚無成員填寫此表單</td></tr>`;
+      return;
+    }
+
+    const attMap = {
+      confirmed: '<span class="status-badge status-active">確定準時</span>',
+      partial: '<span class="status-badge" style="background:#fef3c7; color:#92400e;">遲到 / 早退</span>',
+      sub: '<span class="status-badge status-deleted">可排替補</span>',
+    };
+
+    tbody.innerHTML = list
+      .sort((a, b) => b.power - a.power)
+      .map(
+        (r) => `
+          <tr>
+            <td>${r.legion === "LegionB" ? "⚔️ 軍團 2" : "🛡️ 軍團 1"}</td>
+            <td><strong>${r.playerName}</strong></td>
+            <td><strong>${r.power.toLocaleString()}</strong></td>
+            <td>${attMap[r.attendance] || r.attendance}</td>
+            <td>${r.voice === "yes" ? "🎙️ 可以" : "🔇 無法語音"}</td>
+            <td>${r.note || "-"}</td>
+            <td style="color: var(--text-muted); font-size: 12px;">${r.submitTime}</td>
+          </tr>
+        `
+      )
+      .join("");
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center">讀取失敗</td></tr>`;
+  }
+}
+
+async function updateFormDeadline(statusOverride) {
+  const formId = document.getElementById("manageFormSelect").value;
+  const deadline = document.getElementById("editFormDeadline").value;
+
+  if (!formId) {
+    alert("請先選擇表單！");
+    return;
+  }
+  if (statusOverride === "active" && !deadline) {
+    alert("請設定有效的截止日期與時間！");
+    return;
+  }
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "updateSignupDeadline",
+        formId,
+        deadline,
+        status: statusOverride,
+      }),
+    });
+    const data = await res.json();
+    alert(data.message || "已更新！");
+    loadManageSignupDetails(formId);
+  } catch (err) {
+    alert("更新失敗，請稍後再試");
+  }
+}
+
+function copySignupLink() {
+  const formId = document.getElementById("manageFormSelect").value;
+  const url = `https://jeremytseng12.github.io/2647WOSFOUNDRY/signup.html${
+    formId ? `?formId=${formId}` : ""
+  }`;
+  navigator.clipboard.writeText(url);
+  alert("報名表單連結已複製到剪貼簿：\n" + url);
+}
+
+// ============================================================
+// 載入使用者名冊
+// ============================================================
+async function loadUsersData() {
+  const tbody = document.getElementById("usersTableBody");
   try {
     const response = await fetch(
-      `${GAS_URL}?action=getAccounts&t=${Date.now()}`
+      `${GAS_URL}?action=getUsers&role=${currentUser.role}`
     );
     const result = await response.json();
 
     if (result.status === "success") {
-      const accounts = result.accounts || [];
-      const statAdminsEl = document.getElementById("statTotalAdmins");
-      if (statAdminsEl) statAdminsEl.textContent = accounts.length;
+      usersCache = result.users || [];
+      document.getElementById("statTotalUsers").textContent = usersCache.length;
 
-      tbody.innerHTML = accounts
+      tbody.innerHTML = usersCache
         .map(
-          (acc) => `
-          <tr>
-            <td><strong>${acc.account}</strong></td>
-            <td>${acc.role}</td>
-            <td>
-              ${
-                acc.role !== "R5"
-                  ? `<button type="button" class="btn-danger" onclick="deleteAdminAccount('${acc.account}')">刪除</button>`
-                  : `<span style="color:#6b7280;">最高權限</span>`
-              }
-            </td>
-          </tr>
-        `
+          (u) => `
+            <tr>
+              <td>${u.rowIndex}</td>
+              <td>${u.account}</td>
+              <td>${u.passkey}</td>
+              <td>${u.displayName}</td>
+              <td>${u.role === "supreme" ? "最高管理員" : "管理員"}</td>
+              <td><span class="status-badge ${u.status === "disabled" ? "status-deleted" : "status-active"}">${u.status === "disabled" ? "停用" : "啟用"}</span></td>
+              <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+              <td>
+                ${u.account !== currentUser.account ? `<button class="btn-danger" onclick="deleteUser(${u.rowIndex})">刪除</button>` : "-"}
+              </td>
+            </tr>
+          `
         )
         .join("");
     }
   } catch (err) {
-    console.error("帳號讀取失敗", err);
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center">讀取失敗</td></tr>`;
   }
 }
 
-async function handleCreateAccount(e) {
-  e.preventDefault();
-  const account = document.getElementById("newAccUser").value.trim();
-  const password = document.getElementById("newAccPass").value.trim();
-  const role = document.getElementById("newAccRole").value;
+// 新增使用者互動
+function openUserModal() {
+  document.getElementById("userModal").style.display = "flex";
+}
+function closeUserModal() {
+  document.getElementById("userModal").style.display = "none";
+}
+
+async function submitNewUser() {
+  const account = document.getElementById("newAccount").value.trim();
+  const passkey = document.getElementById("newPasskey").value.trim();
+  const displayName = document.getElementById("newDisplayName").value.trim();
+  const role = document.getElementById("newRole").value;
+
+  if (!account || !passkey || !displayName) {
+    alert("所有欄位皆為必填");
+    return;
+  }
 
   try {
     const response = await fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify({
-        action: "createAccount",
-        account: account,
-        password: password,
-        passkey: password,
-        role: role,
+        action: "addUser",
         operatorRole: currentUser.role,
+        account,
+        passkey,
+        displayName,
+        role,
       }),
     });
     const result = await response.json();
     if (result.status === "success") {
-      alert("帳號建立成功！");
-      e.target.reset();
-      loadAccountsData();
+      closeUserModal();
+      loadUsersData();
     } else {
-      alert(result.message || "建立失敗");
+      alert(result.message);
     }
   } catch (err) {
     alert("連線錯誤");
   }
 }
 
-async function deleteAdminAccount(targetAccount) {
-  if (!confirm(`確定要刪除帳號「${targetAccount}」嗎？`)) return;
+async function deleteUser(rowIndex) {
+  if (!confirm("確定要刪除此帳號嗎？")) return;
   try {
     const response = await fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify({
-        action: "deleteAccount",
-        targetAccount: targetAccount,
+        action: "deleteUser",
         operatorRole: currentUser.role,
+        rowIndex: rowIndex,
       }),
     });
     const result = await response.json();
     if (result.status === "success") {
-      loadAccountsData();
+      loadUsersData();
+    } else {
+      alert(result.message);
     }
   } catch (err) {
-    alert("刪除失敗");
+    alert("連線錯誤");
+  }
+}
+
+// 載入與儲存系統設定
+async function loadSystemConfig() {
+  try {
+    const response = await fetch(`${GAS_URL}?action=getSystemConfig`);
+    const result = await response.json();
+    if (result.status === "success" || result.systemStatus) {
+      document.getElementById("configSystemStatus").value =
+        result.systemStatus || "active";
+      document.getElementById("configAnnouncement").value =
+        result.announcement || "";
+
+      const statusMap = {
+        active: "正常運行",
+        maintenance: "系統維護中",
+        offline: "伺服器離線",
+      };
+      document.getElementById("statSystemStatus").textContent =
+        statusMap[result.systemStatus] || "正常運行";
+    }
+  } catch (err) {}
+}
+
+async function saveSystemConfig() {
+  const systemStatus = document.getElementById("configSystemStatus").value;
+  const announcement = document.getElementById("configAnnouncement").value;
+
+  try {
+    const response = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "setSystemConfig",
+        operatorRole: currentUser.role,
+        systemStatus,
+        announcement,
+      }),
+    });
+    const result = await response.json();
+    if (result.status === "success") {
+      alert("系統設定已儲存");
+      loadSystemConfig();
+    } else {
+      alert(result.message);
+    }
+  } catch (err) {
+    alert("連線錯誤");
   }
 }
