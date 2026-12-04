@@ -4,616 +4,103 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>2647 RGN 後台管理系統</title>
-    <style>
-      :root {
-        --bg-base: #09090b;
-        --bg-panel: #121215;
-        --bg-elevated: #18181c;
-        --bg-hover: #202026;
-        --border-subtle: #242429;
-        --border-strong: #34343c;
-        --text-main: #f4f4f5;
-        --text-muted: #a1a1aa;
-        --text-dim: #71717a;
-        --accent-blue: #3b82f6;
-        --accent-blue-soft: rgba(59, 130, 246, 0.16);
-        --accent-orange: #f97316;
-        --accent-orange-soft: rgba(249, 115, 22, 0.16);
-        --accent-green: #10b981;
-        --accent-green-soft: rgba(16, 185, 129, 0.16);
-        --accent-amber: #f59e0b;
-        --accent-amber-soft: rgba(245, 158, 11, 0.16);
-        --accent-red: #ef4444;
-        --accent-red-soft: rgba(239, 68, 68, 0.18);
-      }
-
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
-      }
-
-      body {
-        background-color: var(--bg-base);
-        color: var(--text-main);
-        min-height: 100vh;
-        line-height: 1.5;
-      }
-
-      .text-center {
-        text-align: center;
-        color: var(--text-muted);
-        padding: 24px !important;
-      }
-
-      /* 登入遮罩 */
-      .login-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(9, 9, 11, 0.92);
-        backdrop-filter: blur(8px);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 3000;
-        padding: 20px;
-      }
-      .login-card {
-        background: var(--bg-panel);
-        border: 1px solid var(--border-subtle);
-        border-radius: 16px;
-        padding: 32px 28px;
-        width: 100%;
-        max-width: 380px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-      }
-      .login-card h2 {
-        font-size: 1.35rem;
-        margin-bottom: 6px;
-        text-align: center;
-      }
-      .login-card .subtitle {
-        color: var(--text-muted);
-        font-size: 0.88rem;
-        text-align: center;
-        margin-bottom: 22px;
-      }
-
-      /* 表單元素 */
-      .form-group {
-        margin-bottom: 16px;
-      }
-      .form-group label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        margin-bottom: 6px;
-      }
-      input[type="text"],
-      input[type="password"],
-      input[type="datetime-local"],
-      select {
-        width: 100%;
-        padding: 10px 12px;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-subtle);
-        border-radius: 8px;
-        color: var(--text-main);
-        font-size: 0.92rem;
-        outline: none;
-        transition: 0.2s;
-      }
-      input:focus,
-      select:focus {
-        border-color: var(--accent-blue);
-      }
-
-      /* 通用按鈕 */
-      button,
-      .btn-primary,
-      .btn-secondary,
-      .btn-danger {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 8px 14px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        cursor: pointer;
-        border: 1px solid transparent;
-        text-decoration: none;
-        transition: 0.18s;
-      }
-      .btn-primary {
-        background: var(--accent-blue);
-        color: #fff;
-      }
-      .btn-primary:hover {
-        background: #2563eb;
-      }
-      .btn-secondary {
-        background: var(--bg-elevated);
-        border-color: var(--border-subtle);
-        color: var(--text-main);
-      }
-      .btn-secondary:hover {
-        background: var(--bg-hover);
-        border-color: var(--border-strong);
-      }
-      .btn-danger {
-        background: var(--accent-red-soft);
-        border-color: rgba(239, 68, 68, 0.4);
-        color: #fca5a5;
-      }
-      .btn-danger:hover {
-        background: rgba(239, 68, 68, 0.3);
-      }
-
-      /* 主容器與頁首 */
-      .admin-container {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 24px 20px 60px;
-      }
-      .admin-header {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-        padding: 18px 22px;
-        background: var(--bg-panel);
-        border: 1px solid var(--border-subtle);
-        border-radius: 14px;
-        margin-bottom: 20px;
-      }
-      .admin-header h1 {
-        font-size: 1.3rem;
-        font-weight: 700;
-        display: inline-block;
-        margin-right: 10px;
-      }
-      .user-badge {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        background: var(--accent-blue-soft);
-        color: #60a5fa;
-        border: 1px solid rgba(59, 130, 246, 0.35);
-      }
-
-      /* 統計卡片 */
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 14px;
-        margin-bottom: 20px;
-      }
-      .stat-card {
-        background: var(--bg-panel);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        padding: 16px 20px;
-      }
-      .stat-title {
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        margin-bottom: 6px;
-      }
-      .stat-value {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: var(--text-main);
-      }
-
-      /* 藥丸型主分頁導覽 */
-      .tab-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding: 6px;
-        background: var(--bg-panel);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        margin-bottom: 20px;
-        width: fit-content;
-      }
-      .tab-btn {
-        background: transparent;
-        color: var(--text-muted);
-        border-radius: 8px;
-        padding: 8px 16px;
-        font-size: 0.88rem;
-      }
-      .tab-btn:hover {
-        color: var(--text-main);
-        background: var(--bg-elevated);
-      }
-      .tab-btn.active {
-        background: var(--bg-hover);
-        color: #fff;
-        border-color: var(--border-strong);
-      }
-      .tab-content {
-        display: none;
-      }
-      .tab-content.active {
-        display: block;
-      }
-
-      /* 面板卡片 */
-      .panel-card {
-        background: var(--bg-panel);
-        border: 1px solid var(--border-subtle);
-        border-radius: 14px;
-        padding: 20px;
-      }
-      .panel-header {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-      }
-      .panel-header h3 {
-        font-size: 1.05rem;
-        font-weight: 700;
-      }
-
-      /* 表格樣式 */
-      .table-responsive {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid var(--border-subtle);
-        border-radius: 10px;
-      }
-      .data-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.88rem;
-      }
-      .data-table th {
-        background: var(--bg-elevated);
-        color: var(--text-muted);
-        font-weight: 600;
-        text-align: left;
-        padding: 11px 14px;
-        border-bottom: 1px solid var(--border-subtle);
-        white-space: nowrap;
-      }
-      .data-table td {
-        padding: 11px 14px;
-        border-bottom: 1px solid var(--border-subtle);
-        vertical-align: middle;
-      }
-      .data-table tbody tr:last-child td {
-        border-bottom: none;
-      }
-      .data-table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.02);
-      }
-      code {
-        background: var(--bg-elevated);
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-family: ui-monospace, monospace;
-        color: #93c5fd;
-        font-size: 0.82rem;
-      }
-
-      /* 狀態標籤 */
-      .status-badge {
-        display: inline-block;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 0.76rem;
-        font-weight: 600;
-      }
-      .status-active {
-        background: var(--accent-green-soft);
-        color: #34d399;
-        border: 1px solid rgba(16, 185, 129, 0.35);
-      }
-      .status-deleted {
-        background: rgba(113, 113, 122, 0.2);
-        color: var(--text-muted);
-        border: 1px solid var(--border-strong);
-      }
-
-      /* 彈出視窗 (Modal) */
-      .modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(9, 9, 11, 0.85);
-        backdrop-filter: blur(5px);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 2000;
-        padding: 20px;
-      }
-      .modal-overlay.show {
-        display: flex;
-      }
-      .modal-card {
-        background: var(--bg-panel);
-        border: 1px solid var(--border-strong);
-        border-radius: 14px;
-        width: 100%;
-        max-width: 440px;
-        padding: 24px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-      }
-      .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-        border-bottom: 1px solid var(--border-subtle);
-        padding-bottom: 12px;
-      }
-      .modal-close {
-        background: transparent;
-        border: none;
-        color: var(--text-muted);
-        font-size: 1.4rem;
-        padding: 0 4px;
-      }
-
-      /* 軍團子分頁與戰前/戰後拉桿工具列 */
-      .review-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-        padding: 12px 16px;
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-subtle);
-        border-radius: 10px;
-      }
-      .legion-subtabs {
-        display: flex;
-        gap: 8px;
-      }
-      .subtab-btn {
-        padding: 7px 14px;
-        border-radius: 8px;
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-panel);
-        color: var(--text-muted);
-        font-weight: 600;
-      }
-      .subtab-btn.active-a {
-        background: var(--accent-blue-soft);
-        border-color: var(--accent-blue);
-        color: #fff;
-      }
-      .subtab-btn.active-b {
-        background: var(--accent-orange-soft);
-        border-color: var(--accent-orange);
-        color: #fff;
-      }
-
-      /* 戰前 / 戰後模式切換拉桿 */
-      .mode-switch-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: 600;
-        font-size: 0.86rem;
-      }
-      .mode-label {
-        color: var(--text-dim);
-        cursor: pointer;
-        transition: 0.2s;
-      }
-      .mode-label.active-pre {
-        color: #60a5fa;
-      }
-      .mode-label.active-post {
-        color: #fbbf24;
-      }
-      .switch-slider {
-        position: relative;
-        display: inline-block;
-        width: 50px;
-        height: 26px;
-      }
-      .switch-slider input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
-      .slider-track {
-        position: absolute;
-        cursor: pointer;
-        inset: 0;
-        background-color: #1d4ed8;
-        transition: 0.25s;
-        border-radius: 34px;
-        border: 1px solid #60a5fa;
-      }
-      .slider-track:before {
-        position: absolute;
-        content: "";
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        bottom: 3px;
-        background-color: #fff;
-        transition: 0.25s;
-        border-radius: 50%;
-      }
-      input:checked + .slider-track {
-        background-color: #b45309;
-        border-color: #fbbf24;
-      }
-      input:checked + .slider-track:before {
-        transform: translateX(24px);
-      }
-
-      /* 獨立操作按鈕群組（不合併） */
-      .action-btn-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .op-btn {
-        padding: 5px 10px;
-        border-radius: 6px;
-        border: 1px solid var(--border-strong);
-        background: var(--bg-elevated);
-        color: var(--text-muted);
-        font-size: 0.78rem;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-      .op-btn:hover {
-        color: #fff;
-        border-color: #52525b;
-      }
-      .op-btn.selected-approve {
-        background: var(--accent-green-soft);
-        border-color: var(--accent-green);
-        color: #34d399;
-      }
-      .op-btn.selected-reject {
-        background: rgba(113, 113, 122, 0.28);
-        border-color: #a1a1aa;
-        color: #f4f4f5;
-      }
-      .op-btn.selected-attended {
-        background: var(--accent-green-soft);
-        border-color: var(--accent-green);
-        color: #34d399;
-      }
-      .op-btn.selected-basic {
-        background: var(--accent-amber-soft);
-        border-color: var(--accent-amber);
-        color: #fbbf24;
-      }
-      .op-btn.selected-absent {
-        background: var(--accent-red-soft);
-        border-color: var(--accent-red);
-        color: #fca5a5;
-      }
-
-      /* 整列狀態標記 */
-      tr.row-rejected {
-        opacity: 0.5;
-      }
-      tr.row-absent {
-        background: rgba(239, 68, 68, 0.14) !important;
-        box-shadow: inset 3px 0 0 var(--accent-red);
-      }
-      .badge-absent-alert {
-        display: inline-block;
-        background: var(--accent-red-soft);
-        border: 1px solid var(--accent-red);
-        color: #fca5a5;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 1px 6px;
-        border-radius: 4px;
-        margin-left: 6px;
-      }
-      .badge-history-warn {
-        display: inline-block;
-        background: var(--accent-amber-soft);
-        border: 1px solid var(--accent-amber);
-        color: #fcd34d;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 1px 6px;
-        border-radius: 4px;
-        margin-left: 6px;
-        cursor: help;
-      }
-    </style>
+    <link rel="stylesheet" href="css/manage.css" />
   </head>
   <body>
-    <!-- 登入遮罩 -->
-    <div id="loginOverlay" class="login-overlay">
+    <!-- 登入畫面 -->
+    <div id="loginContainer" class="login-container">
       <div class="login-card">
         <h2>🛡️ 2647 RGN 指揮官後台</h2>
-        <p class="subtitle">請輸入管理員帳號與密碼</p>
-        <form onsubmit="handleAdminLogin(event)">
+        <p class="login-subtitle">請輸入管理員帳號與密碼以進入管理中心</p>
+        <form id="adminLoginForm">
           <div class="form-group">
-            <label>管理員帳號</label>
-            <input type="text" id="loginAccount" required />
+            <label for="loginAccount">管理員帳號</label>
+            <input
+              type="text"
+              id="loginAccount"
+              placeholder="請輸入帳號"
+              required
+            />
           </div>
           <div class="form-group">
-            <label>登入密碼</label>
-            <input type="password" id="loginPassword" required />
+            <label for="loginPassword">登入密碼</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="請輸入密碼"
+              required
+            />
           </div>
-          <button type="submit" class="btn-primary" style="width: 100%; padding: 11px">
+          <button type="submit" id="btnLoginSubmit" class="btn-primary">
             登入系統
           </button>
+          <div id="loginErrorMsg" class="error-text"></div>
         </form>
       </div>
     </div>
 
-    <!-- 主容器 -->
-    <div id="adminContainer" class="admin-container" style="display: none">
-      <header class="admin-header">
-        <div>
-          <h1>🛡️ 2647 RGN 兵工廠管理中心</h1>
-          <span id="currentUserBadge" class="user-badge"></span>
-        </div>
-        <div style="display: flex; gap: 10px">
-          <a href="distribution.html" class="btn-secondary">前往分配系統</a>
-          <button onclick="handleLogout()" class="btn-danger">登出</button>
+    <!-- 主管理介面 -->
+    <div id="dashboardWrapper" style="display: none">
+      <!-- 頂部導覽列 -->
+      <header class="top-navbar">
+        <div class="nav-brand">🛡️ 2647 RGN 兵工廠管理中心</div>
+        <div class="nav-user-info">
+          <span id="navUserName"></span>
+          <span id="navUserRole" class="role-tag"></span>
+          <button type="button" id="btnLogout" class="btn-text">登出</button>
         </div>
       </header>
 
-      <!-- 統計卡片 -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-title">有效分配紀錄</div>
-          <div id="statTotalRecords" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-title">開放中報名表單</div>
-          <div id="statOpenForms" class="stat-value">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-title">系統操作員數</div>
-          <div id="statTotalAdmins" class="stat-value">0</div>
-        </div>
-      </section>
-
-      <!-- 主分頁導覽 -->
-      <nav class="tab-nav">
-        <button class="tab-btn active" onclick="switchTab('historyTab', this)">
+      <!-- 次導覽分頁列 -->
+      <nav class="sub-nav">
+        <button
+          type="button"
+          class="tab-btn active"
+          data-tab="historyPanel"
+        >
           📜 分配歷史紀錄
         </button>
-        <button class="tab-btn" onclick="switchTab('formsTab', this)">
+        <button
+          type="button"
+          class="tab-btn"
+          data-tab="formsPanel"
+        >
           📝 戰前報名與點名管理
         </button>
         <button
+          type="button"
           id="navAccountsBtn"
           class="tab-btn"
-          onclick="switchTab('accountsTab', this)"
+          data-tab="accountsPanel"
         >
           🔑 帳號權限管理
         </button>
+        <a href="distribution.html" class="tab-link">前往分配系統 ↗</a>
       </nav>
 
-      <!-- 分頁 1：歷史紀錄 -->
-      <section id="historyTab" class="tab-content active">
-        <div class="panel-card">
+      <!-- 主內容區 -->
+      <main class="content-container">
+        <!-- 總覽統計卡片 -->
+        <section class="stats-grid" style="margin-bottom: 24px; margin-top: 0">
+          <div class="stat-card">
+            <div class="stat-title">有效分配紀錄</div>
+            <div id="statTotalRecords" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">開放中報名表單</div>
+            <div id="statOpenForms" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">系統操作員數</div>
+            <div id="statTotalAdmins" class="stat-value">0</div>
+          </div>
+        </section>
+
+        <!-- 分頁 1：分配歷史紀錄 -->
+        <section id="historyPanel" class="tab-panel active">
           <div class="panel-header">
             <h3>📜 戰局分配紀錄清單</h3>
-            <button class="btn-secondary" onclick="loadHistoryData()">
+            <button type="button" id="btnRefreshHistory" class="btn-secondary">
               🔄 重新整理
             </button>
           </div>
@@ -633,19 +120,25 @@
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 分頁 2：戰前報名與點名管理 -->
-      <section id="formsTab" class="tab-content">
-        <div class="panel-card">
+        <!-- 分頁 2：戰前報名與點名管理 -->
+        <section id="formsPanel" class="tab-panel">
           <div class="panel-header">
             <h3>📋 報名場次列表</h3>
-            <div style="display: flex; gap: 8px">
-              <button class="btn-primary" onclick="openCreateFormModal()">
+            <div class="panel-actions">
+              <button
+                type="button"
+                id="btnOpenCreateModal"
+                class="btn-primary"
+              >
                 ＋ 新增報名表單
               </button>
-              <button class="btn-secondary" onclick="loadFormsData()">
+              <button
+                type="button"
+                id="btnRefreshForms"
+                class="btn-secondary"
+              >
                 🔄 重新整理
               </button>
             </div>
@@ -664,112 +157,105 @@
               <tbody id="formsTableBody"></tbody>
             </table>
           </div>
-        </div>
 
-        <!-- 表單填寫與戰前/戰後審核區 -->
-        <div id="signupDetailCard" class="panel-card" style="display: none; margin-top: 20px">
-          <div class="panel-header">
-            <h3 id="signupDetailTitle">📊 表單填寫與出席核對</h3>
-            <button class="btn-secondary" onclick="reloadCurrentSignups()">
-              🔄 重新整理名單
-            </button>
-          </div>
-
-          <!-- 軍團 1 / 軍團 2 子分頁 + 戰前/戰後操作拉桿 -->
-          <div class="review-toolbar">
-            <div class="legion-subtabs">
-              <button
-                id="subtabLegionA"
-                class="subtab-btn active-a"
-                onclick="switchSignupLegion('LegionA')"
-              >
-                🛡️ 軍團 1 (<span id="countLegionA">0</span>)
-              </button>
-              <button
-                id="subtabLegionB"
-                class="subtab-btn"
-                onclick="switchSignupLegion('LegionB')"
-              >
-                ⚔️ 軍團 2 (<span id="countLegionB">0</span>)
-              </button>
-            </div>
-
-            <div class="mode-switch-wrapper">
-              <span
-                id="lblModePre"
-                class="mode-label active-pre"
-                onclick="setOperationMode('pre')"
-              >
-                🛡️ 戰前操作（分配審核）
-              </span>
-              <label class="switch-slider">
-                <input
-                  type="checkbox"
-                  id="operationModeToggle"
-                  onchange="toggleOperationMode()"
-                />
-                <span class="slider-track"></span>
-              </label>
-              <span
-                id="lblModePost"
-                class="mode-label"
-                onclick="setOperationMode('post')"
-              >
-                ⚔️ 戰後操作（出席點名）
-              </span>
-            </div>
-          </div>
-
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>遊戲名稱 & 狀態標記</th>
-                  <th>玩家 ID</th>
-                  <th>時段</th>
-                  <th>備註</th>
-                  <th id="thOperationCol">戰前操作（是否進分配表）</th>
-                </tr>
-              </thead>
-              <tbody id="signupsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 分頁 3：帳號管理 -->
-      <section id="accountsTab" class="tab-content">
-        <div class="panel-card">
-          <h3>➕ 新增管理員帳號</h3>
-          <form
-            onsubmit="handleCreateAccount(event)"
-            style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px"
+          <!-- 單一場次報名明細與點名審核區 -->
+          <div
+            id="signupDetailSection"
+            class="signup-detail-box"
+            style="display: none"
           >
+            <div class="panel-header">
+              <h3 id="signupDetailTitle">📊 表單填寫與出席核對</h3>
+              <button
+                type="button"
+                id="btnRefreshSignups"
+                class="btn-secondary"
+              >
+                🔄 重新整理名單
+              </button>
+            </div>
+
+            <!-- 軍團 1 / 軍團 2 獨立分頁 + 戰前/戰後操作拉桿 -->
+            <div class="review-toolbar">
+              <div class="legion-subtabs">
+                <button
+                  type="button"
+                  id="subtabLegionA"
+                  class="subtab-btn active-legion"
+                >
+                  🛡️ 軍團 1 (<span id="countLegionA">0</span>)
+                </button>
+                <button
+                  type="button"
+                  id="subtabLegionB"
+                  class="subtab-btn"
+                >
+                  ⚔️ 軍團 2 (<span id="countLegionB">0</span>)
+                </button>
+              </div>
+
+              <div class="mode-switch-wrapper">
+                <span id="lblModePre" class="mode-label active-pre">
+                  🛡️ 戰前操作（分配審核）
+                </span>
+                <label class="switch-slider">
+                  <input type="checkbox" id="operationModeToggle" />
+                  <span class="slider-track"></span>
+                </label>
+                <span id="lblModePost" class="mode-label">
+                  ⚔️ 戰後操作（出席點名）
+                </span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>遊戲名稱 & 狀態標記</th>
+                    <th>玩家 ID</th>
+                    <th>戰力 / 狀態</th>
+                    <th>備註</th>
+                    <th id="thOperationCol">戰前操作（是否進分配表）</th>
+                  </tr>
+                </thead>
+                <tbody id="signupsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 分頁 3：帳號權限管理 -->
+        <section id="accountsPanel" class="tab-panel">
+          <div class="panel-header">
+            <h3>➕ 新增管理員帳號</h3>
+          </div>
+          <form id="createAccountForm" class="inline-account-form">
             <input
               type="text"
               id="newAccUser"
+              class="form-control"
               placeholder="帳號名稱"
               required
-              style="flex: 1; min-width: 140px"
             />
             <input
               type="text"
               id="newAccPass"
+              class="form-control"
               placeholder="登入密碼"
               required
-              style="flex: 1; min-width: 140px"
             />
-            <select id="newAccRole" style="min-width: 120px">
+            <select id="newAccRole" class="form-control">
               <option value="R4">R4 幹部</option>
               <option value="R5">R5 盟主</option>
             </select>
             <button type="submit" class="btn-primary">建立帳號</button>
           </form>
-        </div>
 
-        <div class="panel-card" style="margin-top: 20px">
-          <h3>🔑 現有管理員列表</h3>
+          <div class="panel-header" style="margin-top: 28px">
+            <h3>🔑 現有管理員列表</h3>
+          </div>
           <div class="table-responsive">
             <table class="data-table">
               <thead>
@@ -782,36 +268,39 @@
               <tbody id="accountsTableBody"></tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
     </div>
 
     <!-- 新增報名表單彈出視窗 (Modal) -->
-    <div id="createFormModal" class="modal-overlay">
+    <div id="createFormModal" class="modal-overlay" style="display: none">
       <div class="modal-card">
-        <div class="modal-header">
-          <h3>📝 建立戰前報名表單</h3>
-          <button class="modal-close" onclick="closeCreateFormModal()">×</button>
-        </div>
-        <form onsubmit="handleCreateForm(event)">
+        <h3 style="margin-bottom: 16px">📝 建立戰前報名表單</h3>
+        <form id="createSignupForm">
           <div class="form-group">
-            <label>場次標題</label>
+            <label for="newFormTitle">場次標題</label>
             <input
               type="text"
               id="newFormTitle"
+              class="form-control"
               placeholder="例如：12/06 兵工廠爭奪戰"
               required
             />
           </div>
           <div class="form-group">
-            <label>報名截止時間（以您目前電腦時區為準）</label>
-            <input type="datetime-local" id="newFormDeadline" required />
+            <label for="newFormDeadline">報名截止時間（以您目前電腦時區為準）</label>
+            <input
+              type="datetime-local"
+              id="newFormDeadline"
+              class="form-control"
+              required
+            />
           </div>
-          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px">
+          <div class="modal-actions">
             <button
               type="button"
+              id="btnCloseCreateModal"
               class="btn-secondary"
-              onclick="closeCreateFormModal()"
             >
               取消
             </button>
