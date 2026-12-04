@@ -1314,7 +1314,9 @@ async function onImportFormChange(isInit = false) {
 }
 
 function classifySignupsByPower(legion) {
-  const allInLegion = cachedImportResponses.filter((r) => r.legion === legion);
+  const allInLegion = cachedImportResponses.filter(
+    (r) => r.legion === legion && r.preStatus !== "rejected"
+  );
   const subs = allInLegion
     .filter((r) => r.attendance === "sub")
     .sort((a, b) => b.power - a.power);
