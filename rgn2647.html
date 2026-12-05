@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RGN #2647 全聯盟工具中心 | 寒霜啟示錄戰術行事曆</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 45%);
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .glass-panel {
+      background: rgba(22, 32, 54, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+    .calendar-cell {
+      min-height: 112px;
+      transition: all 0.15s ease;
+    }
+    @media (max-width: 768px) {
+      .calendar-cell {
+        min-height: 62px;
+      }
+    }
+    /* 隱藏橫向滑動捲軸但保留滑動功能（手機版膠囊條專用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 三段式全站字體縮放設定（透過 root font-size 控制所有 Tailwind rem 單位） */
+    html.font-size-sm {
+      font-size: 14px;
+    }
+    html.font-size-md {
+      font-size: 16px;
+    }
+    html.font-size-lg {
+      font-size: 18px;
+    }
+    html.font-size-lg .calendar-cell {
+      min-height: 132px;
+    }
+    @media (max-width: 768px) {
+      html.font-size-lg .calendar-cell {
+        min-height: 74px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200 pb-20 lg:pb-0">
+
+  <!-- 頂部導航列 Top Command Header（手機版高度精簡化） -->
+  <header class="sticky top-0 z-40 glass-card border-b border-sky-500/20 shadow-lg shadow-black/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- 聯盟品牌識別 -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18m0-18l-4 4m4-4l4 4m-4 14l-4-4m4 4l4-4M3 12h18M3 12l4-4m-4 4l4 4m14-4l-4-4m4 4l-4 4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">RGN #2647 工具中心</h1>
+              <button onclick="forceCloudRefresh()" id="cloud-status-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 shrink-0 transition cursor-pointer" title="點擊強制從雲端重新檢查最新排程">
+                <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span id="cloud-status-text">離線預設</span>
+              </button>
+            </div>
+            <p class="hidden sm:block text-xs text-slate-400">寒霜啟示錄 · 全聯盟戰術行事曆與週期監控</p>
+          </div>
+        </div>
+
+        <!-- 桌機版導航分頁連結（手機版移至底部固定導航列） -->
+        <nav class="hidden lg:flex items-center gap-2">
+          <a href="./index.html" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 whitespace-nowrap flex items-center gap-1.5">
+            <span>📅</span> 聯盟行事曆
+          </a>
+          <a href="./foundry.html" onclick="handleExternalRoute(event, '兵工廠分配系統 (foundry.html)')" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-700/60 transition whitespace-nowrap flex items-center gap-1.5">
+            <span>⚔️</span> 兵工廠分配系統
+            <span class="px-1.5 py-0.2 text-[10px] rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">獨立模組</span>
+          </a>
+          <a href="./admin.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-amber-300 hover:bg-slate-800/80 border border-slate-700/60 transition whitespace-nowrap flex items-center gap-1.5">
+            <span>⚙️</span> 管理員後台
+          </a>
+        </nav>
+
+        <!-- 即時時鐘、時區切換器與字體大小調整器 -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div class="text-right hidden md:block">
+            <div class="flex items-center justify-end gap-1.5 text-xs font-mono text-sky-300 font-semibold">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>UTC <span id="clock-utc">--:--:--</span></span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">
+              台灣 <span id="clock-tw">--:--:--</span>
+            </div>
+          </div>
+
+          <!-- UTC / UTC+8 顯示切換 -->
+          <div class="flex items-center bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80" title="切換活動時間顯示時區">
+            <button id="tz-btn-utc" onclick="setTimezone('UTC')" class="px-2 py-1 rounded-md text-[11px] font-bold transition">
+              UTC
+            </button>
+            <button id="tz-btn-tw" onclick="setTimezone('TW')" class="px-2 py-1 rounded-md text-[11px] font-bold transition">
+              UTC+8
+            </button>
+          </div>
+
+          <!-- 字體大小三段式切換器 (小 / 標準 / 大) -->
+          <div class="flex items-center bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80" role="group" aria-label="字體大小調整">
+            <button id="font-btn-sm" onclick="setFontSize('sm')" class="px-1.5 sm:px-2 py-1 rounded-md text-[11px] font-bold transition" title="小字體">
+              A-
+            </button>
+            <button id="font-btn-md" onclick="setFontSize('md')" class="px-1.5 sm:px-2 py-1 rounded-md text-[11px] font-bold transition" title="標準字體">
+              A
+            </button>
+            <button id="font-btn-lg" onclick="setFontSize('lg')" class="px-1.5 sm:px-2 py-1 rounded-md text-[11px] font-bold transition" title="大字體">
+              A+
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手機版次行精簡時鐘條 -->
+      <div class="flex md:hidden items-center justify-between text-[11px] font-mono text-slate-400 mt-1.5 pt-1.5 border-t border-slate-800/80">
+        <span class="text-sky-300 font-semibold flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          UTC <span id="mobile-clock-utc">--:--:--</span>
+        </span>
+        <span>台灣 <span id="mobile-clock-tw">--:--:--</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- 聯盟重要置頂公告條（手機版預設精簡折疊，不遮擋首屏） -->
+    <div id="alliance-banner" class="glass-card rounded-2xl p-3 sm:p-4 border-l-4 border-l-sky-400">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="text-lg sm:text-xl mt-0.5 shrink-0">📢</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">RGN 公告</span>
+              <span id="banner-week-badge" class="text-xs font-semibold text-amber-300 truncate">載入週期中...</span>
+            </div>
+            <p id="banner-message" class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed line-clamp-2 sm:line-clamp-none transition-all"></p>
+          </div>
+        </div>
+        <button id="banner-toggle-btn" onclick="toggleBannerExpand()" class="sm:hidden shrink-0 px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-sky-300 border border-slate-700">
+          展開
+        </button>
+      </div>
+    </div>
+
+    <!-- 重點活動倒數看板（手機版橫向滑動精簡卡片，桌機版 6 欄網格） -->
+    <section aria-label="重點活動倒數">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs sm:text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          重點活動倒數
+        </h2>
+        <span id="tz-indicator-label" class="text-[11px] text-sky-400 font-medium">時段：UTC</span>
+      </div>
+      <div id="countdown-grid" class="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 snap-x">
+        <!-- 由 JS 動態生成倒數卡片 -->
+      </div>
+    </section>
+
+    <!-- 手機版專屬檢視模式切換器（週視圖時間軸 vs 完整月曆） -->
+    <div class="flex lg:hidden items-center justify-between gap-2 glass-card rounded-2xl p-2">
+      <div class="grid grid-cols-2 gap-1 w-full bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button id="mobile-view-week" onclick="setMobileView('week')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>📋</span> 本週時間軸 (推薦)
+        </button>
+        <button id="mobile-view-month" onclick="setMobileView('month')" class="py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🗓️</span> 完整月曆總覽
+        </button>
+      </div>
+    </div>
+
+    <!-- 行事曆控制列與分類篩選 -->
+    <section class="glass-card rounded-2xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- 月份 / 週次切換器 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="navigatePeriod(-1)" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" aria-label="上一期">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="min-w-[125px] sm:min-w-[140px] text-center">
+            <h2 id="current-month-label" class="text-sm sm:text-lg font-extrabold text-white tracking-wide">2026年 12月</h2>
+          </div>
+          <button onclick="navigatePeriod(1)" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" aria-label="下一期">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button onclick="jumpToAnchorToday()" class="ml-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+            基準日 12/5
+          </button>
+        </div>
+
+        <!-- 四週循環圖例（手機版改為單行橫向滑動） -->
+        <div class="flex items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar w-full sm:w-auto">
+          <span class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-medium whitespace-nowrap">W1 最強王國</span>
+          <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium whitespace-nowrap">W2 聯盟大作戰</span>
+          <span class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium whitespace-nowrap">W3 凍土之王</span>
+          <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium whitespace-nowrap">W4 聯盟總動員</span>
+        </div>
+      </div>
+
+      <!-- 分類篩選膠囊 Pills（單行橫向滑動不換行） -->
+      <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <!-- 由 JS 動態生成 -->
+      </div>
+    </section>
+
+    <!-- 手機版專屬：7日橫向日期膠囊條（拇指一鍵切換當週每日） -->
+    <section id="mobile-week-strip-wrapper" class="lg:hidden glass-card rounded-2xl p-2.5">
+      <div id="mobile-week-strip" class="grid grid-cols-7 gap-1">
+        <!-- 由 JS 動態渲染本週一至週日 -->
+      </div>
+    </section>
+
+    <!-- 主體雙欄：左側月曆網格 + 右側單日戰術詳情面板 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- 月曆網格區 (桌機版常駐顯示；手機版僅在切換至「完整月曆」時顯示) -->
+      <div id="calendar-grid-wrapper" class="hidden lg:block lg:col-span-8 glass-card rounded-2xl overflow-hidden shadow-xl">
+        <!-- 星期表頭 -->
+        <div class="grid grid-cols-7 bg-slate-900/90 border-b border-slate-800 text-center py-2.5 text-xs font-bold text-slate-400">
+          <div>週一 <span class="hidden sm:inline text-[10px] font-normal">MON</span></div>
+          <div>週二 <span class="hidden sm:inline text-[10px] font-normal">TUE</span></div>
+          <div>週三 <span class="hidden sm:inline text-[10px] font-normal">WED</span></div>
+          <div>週四 <span class="hidden sm:inline text-[10px] font-normal">THU</span></div>
+          <div>週五 <span class="hidden sm:inline text-[10px] font-normal">FRI</span></div>
+          <div class="text-sky-400">週六 <span class="hidden sm:inline text-[10px] font-normal">SAT</span></div>
+          <div class="text-rose-400">週日 <span class="hidden sm:inline text-[10px] font-normal">SUN</span></div>
+        </div>
+
+        <!-- 日期格子容器 -->
+        <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-800/80 bg-slate-950/40">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <!-- 單日戰術詳情檢視器 (4欄；手機版為主要閱讀卡片) -->
+      <aside id="day-detail-panel" class="lg:col-span-4 glass-card rounded-2xl p-4 sm:p-5 lg:sticky lg:top-20 space-y-4">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="detail-date-str" class="text-xl font-black text-white tracking-tight">2026/12/05</span>
+              <span id="detail-weekday-str" class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-slate-300">週六</span>
+              <span id="detail-today-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500 text-slate-950">基準今日</span>
+            </div>
+            <div id="detail-cycle-banner" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold">
+              <!-- 動態顯示當週主軸 -->
+            </div>
+          </div>
+          <a href="./admin.html" class="text-xs text-slate-400 hover:text-sky-300 underline underline-offset-4 shrink-0">
+            後台編輯
+          </a>
+        </div>
+
+        <!-- 當日重點備戰提示 -->
+        <div id="detail-tactical-tips" class="space-y-2">
+          <!-- 動態產生 -->
+        </div>
+
+        <!-- 當日所有活動清單 -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center justify-between">
+            <span>當日活動與時間軸</span>
+            <span id="detail-event-count" class="text-sky-400 font-mono">0 項</span>
+          </h3>
+          <div id="detail-events-list" class="space-y-2.5 lg:max-h-[520px] lg:overflow-y-auto pr-0.5">
+            <!-- 動態產生 -->
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- 底部簡潔說明 -->
+    <footer class="glass-card rounded-2xl px-4 py-3 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>RGN #2647 聯盟戰術行事曆</span>
+      <span>遊戲換日時間：UTC 00:00（台灣時間 08:00）</span>
+    </footer>
+  </main>
+
+  <!-- 手機版底部固定拇指導航列 Bottom Tab Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-sky-500/25 px-2 py-1.5 shadow-2xl">
+    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 rounded-xl bg-sky-500/20 text-sky-300">
+        <span class="text-base leading-none">📅</span>
+        <span class="text-[11px] font-bold mt-1">聯盟行事曆</span>
+      </a>
+      <a href="./foundry.html" onclick="handleExternalRoute(event, '兵工廠分配系統 (foundry.html)')" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:bg-slate-800/70">
+        <span class="text-base leading-none">⚔️</span>
+        <span class="text-[11px] font-medium mt-1">兵工廠分配</span>
+      </a>
+      <a href="./admin.html" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-300 hover:bg-slate-800/70">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[11px] font-medium mt-1">管理員後台</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Toast 訊息提示框 -->
+  <div id="toast-box" class="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-panel border-sky-400/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span id="toast-icon">❄️</span>
+      <span id="toast-msg">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Modular v11.6.1) 雲端單次讀取 + 5分鐘快取模組 (已內嵌 RGN #2647 專案金鑰) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAKioYygC3hwNMZs8jaRme9J0KreiqaT6E",
+      authDomain: "rgn2647.firebaseapp.com",
+      projectId: "rgn2647",
+      storageBucket: "rgn2647.firebasestorage.app",
+      messagingSenderId: "367306959701",
+      appId: "1:367306959701:web:b8638ca98f159b30a01ddc"
+    };
+
+    const FB_CACHE_TIME_KEY = 'wos_rgn_fb_last_fetch_ts';
+    const CACHE_TTL_MS = 5 * 60 * 1000; // 5 分鐘本機快取保護，防止重複重整消耗讀取次數
+
+    function updateCloudBadge(status, label) {
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (!dot || !text) return;
+
+      text.textContent = label;
+      if (status === 'connected') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      } else if (status === 'cached') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400';
+      } else if (status === 'connecting') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping';
+      } else if (status === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      }
+    }
+
+    async function fetchCalendarConfigOnce(forceRefresh = false) {
+      // 檢查 5 分鐘本機快取是否仍有效（非強制刷新時直接讀快取，0 次讀取消耗）
+      if (!forceRefresh) {
+        try {
+          const lastFetch = Number(localStorage.getItem(FB_CACHE_TIME_KEY) || 0);
+          if (Date.now() - lastFetch < CACHE_TTL_MS) {
+            updateCloudBadge('cached', '雲端快取 (5m)');
+            return;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        updateCloudBadge('connecting', '讀取中...');
+        const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        await signInAnonymously(auth);
+
+        const configDocRef = doc(db, 'artifacts', 'rgn2647', 'public', 'data', 'calendar_config', 'main');
+        const snapshot = await getDoc(configDocRef);
+
+        localStorage.setItem(FB_CACHE_TIME_KEY, String(Date.now()));
+        updateCloudBadge('connected', '雲端已同步');
+
+        if (snapshot.exists()) {
+          const cloudData = snapshot.data();
+          if (window.applyExternalCalendarConfig) {
+            window.applyExternalCalendarConfig(cloudData, !forceRefresh);
+          }
+        } else if (forceRefresh && window.showToast) {
+          window.showToast('☁️ 雲端尚未建立設定檔，目前顯示內建預設');
+        }
+      } catch (err) {
+        console.error('Firebase 單次讀取失敗:', err);
+        updateCloudBadge('error', '連線失敗');
+      }
+    }
+
+    window.forceCloudRefresh = () => {
+      if (window.showToast) window.showToast('🔄 正在從雲端重新檢查最新公告...');
+      fetchCalendarConfigOnce(true);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchCalendarConfigOnce(false);
+    });
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'wos_rgn_calendar_config_v1';
+    const FONT_SIZE_KEY = 'wos_rgn_font_size';
+
+    const ANCHOR_TODAY_STR = '2026-12-05';
+    const WEEK1_MONDAY_ANCHOR = '2026-11-30';
+
+    const CATEGORIES = [
+      { id: 'all', label: '全部活動', icon: '🌐' },
+      { id: 'major', label: '大型主軸', icon: '👑' },
+      { id: 'bear', label: '巨熊行動', icon: '🐻' },
+      { id: 'war', label: '聯盟戰事', icon: '⚔️' },
+      { id: 'growth', label: '成長與福利', icon: '🎁' },
+      { id: 'alliance', label: 'RGN/小盟切換', icon: '🔄' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      version: '1.0.2',
+      updatedAt: '2026-12-05T15:30:00Z',
+      bannerAnnouncement: '本週為【最強王國 SVS】備戰週末！12/7 (週一) 起進入【聯盟大作戰 AS】，請注意週日 UTC 00:00 後讓採集部隊回城，並留意雪原貿易站開啟時間。',
+      cycleAnchorMonday: '2026-11-30',
+      bearAnchorDate: '2026-11-30',
+      fortressScheduleRule: {
+        utcTime: 'UTC 09:00 / 13:00 / 14:00',
+        twTime: '台灣 17:00 / 21:00 / 22:00',
+        note: '每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。'
+      },
+      customEvents: [
+        {
+          id: 'evt-tundra-trade-20261207',
+          title: '雪原貿易站',
+          enTitle: 'Tundra Trading Station',
+          category: 'growth',
+          startDate: '2026-12-07',
+          endDate: '2026-12-08',
+          utcTime: 'UTC 00:00 開啟',
+          twTime: '台灣 08:00 開啟',
+          badgeNote: '週期不確定',
+          description: '大作戰期間建議於小盟（M29/777）發車、收車與搶車，並記得關閉顯示 2647 的車；商店於週二結束前兌換完畢。',
+          isUncertain: true
+        },
+        {
+          id: 'evt-frosty-fortune-20261211',
+          title: '冰封的寶藏',
+          enTitle: 'Frosty Fortune',
+          category: 'growth',
+          startDate: '2026-12-11',
+          endDate: '2026-12-13',
+          utcTime: 'UTC 00:00 開啟',
+          twTime: '台灣 08:00 開啟',
+          badgeNote: '無固定規律',
+          description: '尋寶特訓每日任務記得解完，活動結束前務必將尋寶代幣兌換完畢。',
+          isUncertain: true
+        }
+      ],
+      dayNotes: {
+        '2026-12-05': [
+          '【SVS 決戰王城】UTC 11:00 開始移動王城位置，UTC 12:00 正式開戰！',
+          '不參戰者請於 UTC 14:30 前開啟 24 小時防護罩；參戰者 UTC 14:00 前離線開 24H 罩、UTC 14:00 後離線開 8H 罩。',
+          'UTC 14:00 ~ 22:00 嚴禁到野外採集，別忘了幫農場帳號開罩。'
+        ],
+        '2026-12-06': [
+          '【明日聯盟大作戰採集準備】請讓採集部隊在明日 UTC 00:00（台灣 08:00）之後再回到城內。',
+          '英雄殿堂的鑽石請留到明日（週一）再搭配聯盟大作戰或後續總動員使用。',
+          '冰火戰歌聯賽記得按三次讚領取鑽石。'
+        ],
+        '2026-12-07': [
+          '【RGN / 小盟切換】大作戰期間發車、收車、劫車在小盟（M29 / 777），週日～週一留小盟。',
+          '大作戰指定排名請以最少資源拿滿獎勵即可，切勿超分搶位。'
+        ]
+      }
+    };
+
+    let appConfig = loadConfig();
+    let currentYear = 2026;
+    let currentMonth = 11;
+    let selectedDateStr = ANCHOR_TODAY_STR;
+    let activeCategory = 'all';
+    let displayTz = 'UTC';
+    let currentFontSize = loadFontSize();
+    let mobileViewMode = 'week'; // 'week' (週視圖時間軸) | 'month' (完整月曆總覽)
+    let isBannerExpanded = false;
+
+    // 供 Firebase 模組接收雲端文件後即時更新前台畫面
+    window.applyExternalCalendarConfig = function (cloudData, silent = false) {
+      appConfig = {
+        ...DEFAULT_CONFIG,
+        ...cloudData,
+        fortressScheduleRule: cloudData.fortressScheduleRule || DEFAULT_CONFIG.fortressScheduleRule,
+        customEvents: Array.isArray(cloudData.customEvents) ? cloudData.customEvents : DEFAULT_CONFIG.customEvents,
+        dayNotes: cloudData.dayNotes || DEFAULT_CONFIG.dayNotes
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+      } catch (e) {}
+      renderAll();
+      if (!silent) {
+        showToast('☁️ 已從雲端同步最新聯盟行事曆！');
+      }
+    };
+
+    function toggleBannerExpand() {
+      isBannerExpanded = !isBannerExpanded;
+      const msgEl = document.getElementById('banner-message');
+      const btnEl = document.getElementById('banner-toggle-btn');
+      if (isBannerExpanded) {
+        msgEl.classList.remove('line-clamp-2');
+        btnEl.textContent = '收合';
+      } else {
+        msgEl.classList.add('line-clamp-2');
+        btnEl.textContent = '展開';
+      }
+    }
+
+    function setMobileView(mode) {
+      mobileViewMode = mode;
+      const btnWeek = document.getElementById('mobile-view-week');
+      const btnMonth = document.getElementById('mobile-view-month');
+      const weekStrip = document.getElementById('mobile-week-strip-wrapper');
+      const calGrid = document.getElementById('calendar-grid-wrapper');
+
+      if (mode === 'week') {
+        btnWeek.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition flex items-center justify-center gap-1.5';
+        btnMonth.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+        weekStrip.classList.remove('hidden');
+        calGrid.classList.add('hidden', 'lg:block');
+      } else {
+        btnMonth.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition flex items-center justify-center gap-1.5';
+        btnWeek.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+        weekStrip.classList.add('hidden');
+        calGrid.classList.remove('hidden');
+        calGrid.classList.add('block');
+      }
+      renderMobileWeekStrip();
+    }
+
+    function addDaysToDateStr(dateStr, deltaDays) {
+      const ms = parseDateUTC(dateStr) + deltaDays * 86400000;
+      const d = new Date(ms);
+      return formatDateStr(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+
+    function renderMobileWeekStrip() {
+      const container = document.getElementById('mobile-week-strip');
+      if (!container) return;
+
+      const dow = getWeekdayMonZero(selectedDateStr);
+      const mondayStr = addDaysToDateStr(selectedDateStr, -dow);
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const dStr = addDaysToDateStr(mondayStr, i);
+        const dayNum = Number(dStr.split('-')[2]);
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === ANCHOR_TODAY_STR;
+        const evs = getEventsForDate(dStr);
+        const hasBear = evs.some((e) => e.category === 'bear');
+
+        html += `
+          <button onclick="selectDate('${dStr}')" class="flex flex-col items-center py-2 px-1 rounded-xl border transition ${
+            isSelected
+              ? 'bg-sky-500 text-slate-950 border-sky-400 font-black shadow-md shadow-sky-500/25'
+              : isToday
+                ? 'bg-slate-800/90 text-sky-300 border-sky-500/50 font-bold'
+                : 'bg-slate-900/60 text-slate-300 border-slate-800/80'
+          }">
+            <span class="text-[10px] ${isSelected ? 'text-slate-900' : 'text-slate-400'}">${WEEKDAY_NAMES[i].replace('週', '')}</span>
+            <span class="text-sm font-mono mt-0.5">${dayNum}</span>
+            <span class="h-3.5 flex items-center justify-center text-[10px] mt-0.5">
+              ${hasBear ? '🐻' : `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-slate-900' : 'bg-sky-400/70'}"></span>`}
+            </span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function loadFontSize() {
+      try {
+        const saved = localStorage.getItem(FONT_SIZE_KEY);
+        return ['sm', 'md', 'lg'].includes(saved) ? saved : 'md';
+      } catch (e) {
+        return 'md';
+      }
+    }
+
+    function applyFontSizeClass(size) {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+      htmlEl.classList.add(`font-size-${size}`);
+    }
+
+    function updateFontSizeUI() {
+      ['sm', 'md', 'lg'].forEach((sz) => {
+        const btn = document.getElementById(`font-btn-${sz}`);
+        if (!btn) return;
+        if (currentFontSize === sz) {
+          btn.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-sky-500 text-slate-950 transition';
+        } else {
+          btn.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+        }
+      });
+    }
+
+    function setFontSize(size) {
+      if (!['sm', 'md', 'lg'].includes(size)) return;
+      currentFontSize = size;
+      try {
+        localStorage.setItem(FONT_SIZE_KEY, size);
+      } catch (e) {
+        console.warn('無法儲存字體大小偏好:', e);
+      }
+      applyFontSizeClass(size);
+      updateFontSizeUI();
+      const labelMap = { sm: '小字體 (A-)', md: '標準字體 (A)', lg: '大字體 (A+)' };
+      showToast(`🔤 已切換為${labelMap[size]}`);
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_CONFIG));
+          return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_CONFIG,
+          ...parsed,
+          fortressScheduleRule: parsed.fortressScheduleRule || DEFAULT_CONFIG.fortressScheduleRule,
+          customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : DEFAULT_CONFIG.customEvents,
+          dayNotes: parsed.dayNotes || DEFAULT_CONFIG.dayNotes
+        };
+      } catch (e) {
+        console.error('讀取設定失敗，使用預設配置:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      }
+    }
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) {
+        appConfig = loadConfig();
+        renderAll();
+        showToast('🔄 已同步來自管理員後台的最新排程資料！');
+      }
+    });
+
+    function parseDateUTC(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function formatDateStr(year, monthZeroIndexed, day) {
+      const m = String(monthZeroIndexed + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${year}-${m}-${d}`;
+    }
+
+    function diffDays(dateStrA, dateStrB) {
+      const msPerDay = 86400000;
+      return Math.round((parseDateUTC(dateStrA) - parseDateUTC(dateStrB)) / msPerDay);
+    }
+
+    function getWeekdayMonZero(dateStr) {
+      const d = new Date(parseDateUTC(dateStr));
+      return (d.getUTCDay() + 6) % 7;
+    }
+
+    const WEEKDAY_NAMES = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+
+    function getCycleInfo(dateStr) {
+      const anchor = appConfig.cycleAnchorMonday || WEEK1_MONDAY_ANCHOR;
+      const delta = diffDays(dateStr, anchor);
+      const cycleDay = ((delta % 28) + 28) % 28;
+      const weekIndex = Math.floor(cycleDay / 7) + 1;
+      const dayOfWeek = cycleDay % 7;
+
+      const weekMeta = {
+        1: {
+          weekIndex: 1,
+          code: 'SVS',
+          name: '最強王國',
+          enName: 'State of Power (SVS)',
+          badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+          cellTopBar: 'bg-rose-500/70'
+        },
+        2: {
+          weekIndex: 2,
+          code: 'AS',
+          name: '聯盟大作戰',
+          enName: 'Alliance Showdown',
+          badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+          cellTopBar: 'bg-amber-500/70'
+        },
+        3: {
+          weekIndex: 3,
+          code: 'KOI',
+          name: '凍土之王（最強領主）',
+          enName: 'King of Icefield',
+          badgeClass: 'bg-sky-500/20 text-sky-300 border border-sky-500/40',
+          cellTopBar: 'bg-sky-500/70'
+        },
+        4: {
+          weekIndex: 4,
+          code: 'AM',
+          name: '聯盟總動員',
+          enName: 'Alliance Mobilization',
+          badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+          cellTopBar: 'bg-emerald-500/70'
+        }
+      };
+
+      return {
+        ...weekMeta[weekIndex],
+        dayOfWeek,
+        weekdayName: WEEKDAY_NAMES[dayOfWeek]
+      };
+    }
+
+    function getEventsForDate(dateStr) {
+      const cycle = getCycleInfo(dateStr);
+      const w = cycle.weekIndex;
+      const dow = cycle.dayOfWeek;
+      const events = [];
+
+      // 1. 四週主軸大活動每日主題提示
+      const majorThemes = {
+        1: [
+          'SVS 備戰 D1：火晶 / 加速',
+          'SVS 備戰 D2：採集 / 轉盤 / 專家',
+          'SVS 備戰 D3：狩獵 / 碎片 / 轉盤',
+          'SVS 備戰 D4：訓練士兵 / 領主寶石',
+          'SVS 備戰 D5：寵物 / 秘銀 / 裝備',
+          'SVS 跨服決戰王城 (Battle)',
+          'SVS 戰後休整 / 戰地急救'
+        ],
+        2: [
+          '聯盟大作戰 D1：採集 / 火晶加速',
+          '聯盟大作戰 D2：英雄碎片 / 火晶',
+          '聯盟大作戰 D3：採集 / 領主寶石',
+          '聯盟大作戰 D4：練兵 / 寶石 / 裝備',
+          '聯盟大作戰 D5：火晶 / 加速衝刺',
+          '聯盟大作戰 D6：裝備 / 專精 / 火晶',
+          '聯盟大作戰結算日（回小盟領獎）'
+        ],
+        3: [
+          '凍土之王 D1：基礎升級 / 備戰',
+          '凍土之王 D2：幸運大轉盤 / 加速',
+          '凍土之王 D3：幸運大轉盤 / 升級',
+          '凍土之王 D4：訓練士兵',
+          '凍土之王 D5：加速衝刺',
+          '凍土之王 D6：訓練士兵 + 國戰王城',
+          '凍土之王 D7：採集衝刺'
+        ],
+        4: [
+          '聯盟總動員 D1：接取任務 / 軍備',
+          '聯盟總動員 D2：接取任務 / 軍備',
+          '聯盟總動員 D3：訓練士兵 / 任務',
+          '聯盟總動員 D4：訓練士兵 / 任務',
+          '聯盟總動員 D5：裝備 / 火晶 / 任務',
+          '聯盟總動員 D6：裝備 / 峽谷日',
+          '聯盟總動員結算 / 預約下週官職'
+        ]
+      };
+
+      events.push({
+        id: `major-${dateStr}`,
+        title: majorThemes[w][dow],
+        enTitle: cycle.enName,
+        category: 'major',
+        utcTime: 'UTC 00:00 換日',
+        twTime: '台灣 08:00 換日',
+        colorClass: cycle.badgeClass,
+        dotColor: w === 1 ? 'bg-rose-400' : w === 2 ? 'bg-amber-400' : w === 3 ? 'bg-sky-400' : 'bg-emerald-400',
+        description: `目前處於四週大循環第 ${w} 週【${cycle.name}】。請依照聯盟公告配速解任務，切勿提前消耗下週衝榜資源。`
+      });
+
+      // 2. 巨熊行動 (Bear Hunt) — 每 48 小時循環
+      const bearAnchor = appConfig.bearAnchorDate || WEEK1_MONDAY_ANCHOR;
+      const bearDiff = diffDays(dateStr, bearAnchor);
+      if (((bearDiff % 2) + 2) % 2 === 0) {
+        let utcTime = 'UTC 14:00 熊2 / 14:45 熊1';
+        let twTime = '台灣 22:00 熊2 / 22:45 熊1';
+        let note = '每兩天一次常態雙場獵熊，請提前準備專精與集結隊伍。';
+
+        if ((w === 1 || w === 3) && dow === 4) {
+          utcTime = 'UTC 14:50 獵熊1（無熊2）';
+          twTime = '台灣 22:50 獵熊1（無熊2）';
+          note = '因週五要塞／堡壘戰，今日僅開單場獵熊1，無獵熊2。';
+        } else if (w === 4 && dow === 5) {
+          utcTime = 'UTC 15:05 熊1 / RGN熊2 13:20';
+          twTime = '台灣 23:05 熊1 / RGN熊2 21:20';
+          note = '今日適逢【峽谷會戰】，獵熊時間配合軍團戰調整，請留意聯盟標記。';
+        }
+
+        events.push({
+          id: `bear-${dateStr}`,
+          title: '巨熊行動 (獵熊)',
+          enTitle: 'Bear Hunt',
+          category: 'bear',
+          utcTime,
+          twTime,
+          colorClass: 'bg-orange-500/20 text-orange-300 border border-orange-500/40',
+          dotColor: 'bg-orange-400',
+          description: note
+        });
+      }
+
+      // 3. 每週固定規律活動
+      if (dow === 0 || dow === 1) {
+        events.push({
+          id: `ac-reg-${dateStr}`,
+          title: '聯盟爭霸賽：報名期',
+          enTitle: 'Alliance Championship',
+          category: 'war',
+          utcTime: '週二 UTC 23:00 截止',
+          twTime: '週三 台灣 07:00 截止',
+          colorClass: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40',
+          dotColor: 'bg-indigo-400',
+          description: '可報任何路線，可預約國防/戰略部長，英雄與兵種比例請閱讀聯盟星標公告。大作戰週請注意返回 RGN 報名。'
+        });
+      }
+
+      if (dow === 4) {
+        events.push({
+          id: `ac-reward-${dateStr}`,
+          title: '聯盟爭霸賽：發放獎勵',
+          enTitle: 'Alliance Championship Rewards',
+          category: 'war',
+          utcTime: 'UTC 12:00 發放獎勵',
+          twTime: '台灣 20:00 發放獎勵',
+          colorClass: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40',
+          dotColor: 'bg-indigo-400',
+          description: '週五 UTC 12:00 準時發放爭霸賽結算大獎勵！若人在小盟（M29/777），務必提前返回 RGN。'
+        });
+
+        const fortRule = appConfig.fortressScheduleRule || DEFAULT_CONFIG.fortressScheduleRule;
+        events.push({
+          id: `fort-${dateStr}`,
+          title: '要塞 / 堡壘戰',
+          enTitle: 'Stronghold / Fortress',
+          category: 'war',
+          utcTime: fortRule.utcTime || 'UTC 09:00 / 13:00 / 14:00',
+          twTime: fortRule.twTime || '台灣 17:00 / 21:00 / 22:00',
+          colorClass: 'bg-red-500/20 text-red-300 border border-red-500/40',
+          dotColor: 'bg-red-400',
+          description: fortRule.note || '每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。'
+        });
+      }
+
+      if (dow === 6 || dow === 0 || dow === 1) {
+        const stageText = dow === 6 ? '今日開啟' : dow === 1 ? '今日結束（記得兌換）' : '進行中';
+        events.push({
+          id: `hoh-${dateStr}`,
+          title: `英雄殿堂 (${stageText})`,
+          enTitle: 'Hall of Heroes',
+          category: 'growth',
+          utcTime: '週日開啟 ～ 週二 UTC 23:59 結束',
+          twTime: '週日 08:00 ～ 週三 07:59 結束',
+          colorClass: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+          dotColor: 'bg-purple-400',
+          description: '週日開啟後建議等週一搭配聯盟大作戰／總動員花鑽石任務購買英雄殿堂代幣，週二結束前務必兌換。'
+        });
+      }
+
+      // 4. 雙週輪替規律 (W1 SVS & W3 KOI)
+      if (w === 1 || w === 3) {
+        if (dow === 0) {
+          events.push({
+            id: `ff-${dateStr}`,
+            title: '烈焰與獠牙',
+            enTitle: 'Flame & Fang',
+            category: 'growth',
+            utcTime: 'UTC 00:00 開啟',
+            twTime: '台灣 08:00 開啟',
+            colorClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+            dotColor: 'bg-amber-400',
+            description: '前一天週日 UTC 08:00 後可先開啟艾格妮絲(Agnes)情報與一般情報解完暫不領獎，今日領取衝分！'
+          });
+        }
+        if (dow === 1) {
+          events.push({
+            id: `ffm-${dateStr}`,
+            title: '燃霜礦區',
+            enTitle: 'Frostfire Mine',
+            category: 'war',
+            utcTime: '多場次報名入場',
+            twTime: '依預約場次入場',
+            colorClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+            dotColor: 'bg-cyan-400',
+            description: '個人跨服採集搶礦戰場，進場前請確保有足夠空閒隊列並開啟採集加速。'
+          });
+        }
+        if (dow >= 1 && dow <= 3) {
+          events.push({
+            id: `lw-${dateStr}`,
+            title: `幸運大轉盤 (第 ${dow}/3 天)`,
+            enTitle: 'Lucky Wheel',
+            category: 'growth',
+            utcTime: '週二～週四（週五起結束）',
+            twTime: '週二 08:00 ～ 週五 07:59',
+            colorClass: 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40',
+            dotColor: 'bg-fuchsia-400',
+            description: w === 1
+              ? '【重要】SVS 備戰僅「週二與週三」抽轉盤有積分，週四抽沒有 SVS 備戰積分！'
+              : '【重要】凍土之王僅「週二與週三」抽轉盤有積分，週四為最後一天（無轉盤積分）。'
+          });
+        }
+        if (dow === 1 || dow === 3) {
+          const isTue = dow === 1;
+          events.push({
+            id: `cj-${dateStr}`,
+            title: '瘋狂喬伊',
+            enTitle: 'Crazy Joe',
+            category: 'war',
+            utcTime: isTue ? 'UTC 13:20 開啟' : 'UTC 14:00 開啟',
+            twTime: isTue ? '台灣 21:20 開啟' : '台灣 22:00 開啟',
+            colorClass: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+            dotColor: 'bg-rose-400',
+            description: '共 20 波攻城，請將主力部隊派出駐防線上盟友城鎮（採集部隊撤回或派去駐防），第 10、20 波總部守衛記得回防。'
+          });
+        }
+        if (dow === 5) {
+          const isSvs = w === 1;
+          events.push({
+            id: `sfc-${dateStr}`,
+            title: isSvs ? '決戰王城 (SVS 跨服王城戰)' : '決戰王城 (國戰 / 本服王城戰)',
+            enTitle: 'Sunfire Castle',
+            category: 'war',
+            utcTime: 'UTC 11:00 移動 / UTC 12:00 開戰',
+            twTime: '台灣 19:00 移動 / 台灣 20:00 開戰',
+            colorClass: 'bg-red-600/25 text-red-200 border border-red-500/50',
+            dotColor: 'bg-red-500',
+            description: isSvs
+              ? '跨服王城決戰！UTC 10:00 前未參戰者開 24H 罩，UTC 10:00~22:00 嚴禁採集。'
+              : '本服王城爭奪戰（國戰），同時配合全軍參戰（兄弟連），嚴禁攻擊熔爐與採集點，僅於王城戰獲取分數。'
+          });
+        }
+      }
+
+      // 雙週輪替規律 (W2 AS & W4 AM)
+      if (w === 2 || w === 4) {
+        if (dow >= 2 && dow <= 4) {
+          events.push({
+            id: `hm-${dateStr}`,
+            title: `英雄的使命（收割者）${dow === 4 ? '[今日結束]' : ''}`,
+            enTitle: "Hero's Mission (Reaper)",
+            category: 'growth',
+            utcTime: '週三開啟 ～ 週五結束',
+            twTime: '週三 08:00 ～ 週六 07:59',
+            colorClass: 'bg-teal-500/20 text-teal-300 border border-teal-500/40',
+            dotColor: 'bg-teal-400',
+            description: '消耗體力刷野怪與集結冰原巨獸，召喚收割者領取高階獎勵。'
+          });
+        }
+        if (dow === 6) {
+          events.push({
+            id: `fb-${dateStr}`,
+            title: '兵工廠爭奪戰 (軍團 1 & 2)',
+            enTitle: 'Foundry Battle',
+            category: 'war',
+            utcTime: 'UTC 14:00 開戰',
+            twTime: '台灣 22:00 開戰',
+            colorClass: 'bg-sky-500/20 text-sky-300 border border-sky-500/40',
+            dotColor: 'bg-sky-400',
+            description: '參戰名單與路線分配請前往【兵工廠分配系統】查詢！開戰前請確保無傷兵在醫院、無出征部隊。'
+          });
+        }
+        if (dow === 3) {
+          events.push({
+            id: `fb-signup-${dateStr}`,
+            title: '提醒：勾選週日兵工廠參戰',
+            enTitle: 'Foundry Registration Deadline',
+            category: 'war',
+            utcTime: 'UTC 14:00 截止勾選',
+            twTime: '台灣 22:00 截止勾選',
+            colorClass: 'bg-slate-700/60 text-sky-300 border border-sky-500/30',
+            dotColor: 'bg-sky-300',
+            description: '請務必於今日 UTC 14:00 前勾選週日兵工廠軍團 1 或軍團 2 參戰（或棄權）。'
+          });
+        }
+      }
+
+      // 5. 四週專屬活動
+      if (w === 1 && dow >= 4 && dow <= 6) {
+        events.push({
+          id: `ta-${dateStr}`,
+          title: `妙趣奇旅 ${dow === 4 ? '[今日新增]' : dow === 6 ? '[今日結束]' : ''}`,
+          enTitle: 'Tundra Adventure',
+          category: 'growth',
+          utcTime: '週五開啟 ～ 週日結束',
+          twTime: '週五 08:00 ～ 週一 07:59',
+          colorClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+          dotColor: 'bg-emerald-400',
+          description: '擲骰子探險活動，每日任務記得完成並領取擲骰次數。'
+        });
+      }
+
+      if (w === 2) {
+        if (dow >= 1 && dow <= 3) {
+          events.push({
+            id: `fish-${dateStr}`,
+            title: `釣魚錦標賽 ${dow === 1 ? '[今日開啟]' : dow === 3 ? '[今日結束]' : ''}`,
+            enTitle: 'Fishing Tournament',
+            category: 'growth',
+            utcTime: '週二開啟 ～ 週四結束',
+            twTime: '週二 08:00 ～ 週五 07:59',
+            colorClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+            dotColor: 'bg-cyan-400',
+            description: '與「除雪小隊」雙週輪替！每日釣魚任務務必完成，解鎖圖鑑拿裝飾與獎勵。'
+          });
+        }
+        if (dow >= 1 && dow <= 6) {
+          events.push({
+            id: `theater-${dateStr}`,
+            title: `漫游劇場 ${dow === 1 ? '[今日開啟]' : dow === 6 ? '[今日結束]' : ''}`,
+            enTitle: 'Wandering Theater',
+            category: 'growth',
+            utcTime: '週二開啟 ～ 週日結束',
+            twTime: '週二 08:00 ～ 週一 07:59',
+            colorClass: 'bg-violet-500/20 text-violet-300 border border-violet-500/40',
+            dotColor: 'bg-violet-400',
+            description: '每日劇場任務記得解，累積門票兌換商店資源。'
+          });
+        }
+
+        const switchGuides = {
+          0: '【小盟】留小盟（M29/777）發車、收車、劫車（關閉顯示 2647 的車）。',
+          1: '【晚間回 RGN】留 RGN 至 UTC 23:00（爭霸賽報名 & 凜風攻城戰），之後依勝負回小盟或留 RGN。',
+          2: '【往返提醒】UTC 11:00 & UTC 23:00 爭霸賽小獎勵（太忙可不回）；外出組給兵工廠名單。',
+          3: '【過夜 RGN】週四晚留 RGN 過夜至週五 UTC 00:00（兵工廠勾選 + 凜風攻城戰 + 要塞）。',
+          4: '【務必回 RGN】週五 UTC 12:00 前一定要回 RGN 領爭霸賽大獎勵！',
+          5: '【留守 RGN】週六 UTC 00:00 起留守 RGN 直到週日 UTC 00:00 新活動結算。',
+          6: '【領獎與兵工廠】週日 UTC 12:00 前回小盟領大作戰獎勵；UTC 14:00 前回 RGN 打兵工廠！'
+        };
+        events.push({
+          id: `rgn-switch-${dateStr}`,
+          title: 'RGN / 小盟切換排程',
+          enTitle: 'Alliance Rotation Guide',
+          category: 'alliance',
+          utcTime: '依當日切換節點',
+          twTime: 'UTC+8 順延 8 小時',
+          colorClass: 'bg-amber-500/20 text-amber-200 border border-amber-400/50',
+          dotColor: 'bg-amber-300',
+          description: switchGuides[dow]
+        });
+      }
+
+      if (w === 3) {
+        if (dow === 1 || dow === 2) {
+          events.push({
+            id: `beast-${dateStr}`,
+            title: `清理野獸 ${dow === 2 ? '[今日結束]' : ''}`,
+            enTitle: 'Beast Slay',
+            category: 'growth',
+            utcTime: '週二開啟 ～ 週三結束',
+            twTime: '週二 08:00 ～ 週四 07:59',
+            colorClass: 'bg-lime-500/20 text-lime-300 border border-lime-500/40',
+            dotColor: 'bg-lime-400',
+            description: '刷野怪領取額外加速與資源箱。'
+          });
+        }
+        if (dow >= 2 && dow <= 4) {
+          events.push({
+            id: `dream-${dateStr}`,
+            title: `夢境尋憶 ${dow === 2 ? '[今日開啟]' : dow === 4 ? '[今日結束]' : ''}`,
+            enTitle: 'Dreamscape',
+            category: 'growth',
+            utcTime: '週三開啟 ～ 週五結束',
+            twTime: '週三 08:00 ～ 週六 07:59',
+            colorClass: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40',
+            dotColor: 'bg-indigo-400',
+            description: '凍土之王週限定活動，記得每日完成尋憶任務。'
+          });
+        }
+        if (dow >= 2 && dow <= 5) {
+          events.push({
+            id: `shaved-${dateStr}`,
+            title: dow === 5 ? '刨冰工坊 [商店今日結束]' : '刨冰工坊',
+            enTitle: 'Shaved Ice Workshop',
+            category: 'growth',
+            utcTime: '週三～週五（商店至週六）',
+            twTime: '商店至週日 07:59 結束',
+            colorClass: 'bg-sky-500/20 text-sky-300 border border-sky-500/40',
+            dotColor: 'bg-sky-400',
+            description: '製作刨冰兌換獎勵，週六為最後兌換日，切勿過期。'
+          });
+        }
+        if (dow === 4 || dow === 5) {
+          events.push({
+            id: `bia-${dateStr}`,
+            title: '全軍參戰（兄弟連）',
+            enTitle: 'Brothers in Arms',
+            category: 'war',
+            utcTime: '週五～週六全天',
+            twTime: '週五 08:00 ～ 週日 07:59',
+            colorClass: 'bg-red-500/20 text-red-300 border border-red-500/40',
+            dotColor: 'bg-red-400',
+            description: '⚠️ 全服規定：禁止攻擊任何熔爐或野外採集點！僅在週六決戰王城中獲取分數。'
+          });
+        }
+        if (dow === 5 || dow === 6) {
+          events.push({
+            id: `brawl-${dateStr}`,
+            title: `歡樂大亂鬥 ${dow === 6 ? '[今日結束]' : '[國戰週末開啟]'}`,
+            enTitle: 'Wild Brawl',
+            category: 'war',
+            utcTime: '週六～週日（商店至下週一）',
+            twTime: '週六 08:00 ～ 週一 07:59',
+            colorClass: 'bg-pink-500/20 text-pink-300 border border-pink-500/40',
+            dotColor: 'bg-pink-400',
+            description: '固定於國戰（凍土之王週）的週六與週日開啟，下週一記得清空大亂鬥商店。'
+          });
+        }
+      }
+
+      if (w === 4) {
+        if (dow >= 1 && dow <= 3) {
+          events.push({
+            id: `snow-${dateStr}`,
+            title: `除雪小隊 ${dow === 1 ? '[今日開啟]' : dow === 3 ? '[今日結束]' : ''}`,
+            enTitle: 'Snowbusters',
+            category: 'growth',
+            utcTime: '週二開啟 ～ 週四結束',
+            twTime: '週二 08:00 ～ 週五 07:59',
+            colorClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+            dotColor: 'bg-cyan-400',
+            description: '與「釣魚錦標賽」雙週輪替！每日任務記得解，配合總動員任務效益更高。'
+          });
+          events.push({
+            id: `dawn-${dateStr}`,
+            title: `黎明的願景 ${dow === 3 ? '[今日結束]' : ''}`,
+            enTitle: 'Vision of Dawn',
+            category: 'growth',
+            utcTime: '週二開啟 ～ 週四結束',
+            twTime: '週二 08:00 ～ 週五 07:59',
+            colorClass: 'bg-teal-500/20 text-teal-300 border border-teal-500/40',
+            dotColor: 'bg-teal-400',
+            description: '總動員週常駐福利任務，記得每日領取獎勵。'
+          });
+        }
+        if (dow === 3) {
+          events.push({
+            id: `canyon-reg-${dateStr}`,
+            title: '提醒：勾選峽谷 & 兵工廠參戰',
+            enTitle: 'Canyon & Foundry Signup',
+            category: 'war',
+            utcTime: 'UTC 14:00 截止勾選',
+            twTime: '台灣 22:00 截止勾選',
+            colorClass: 'bg-slate-700/60 text-emerald-300 border border-emerald-500/30',
+            dotColor: 'bg-emerald-300',
+            description: '本週末雙戰事（週六峽谷會戰、週日兵工廠爭奪戰），兩個活動都要在今日 UTC 14:00 前勾選參賽或棄權！'
+          });
+        }
+        if (dow === 5) {
+          events.push({
+            id: `canyon-${dateStr}`,
+            title: '峽谷會戰 (軍團 1 & 2)',
+            enTitle: 'Canyon Clash',
+            category: 'war',
+            utcTime: 'UTC 14:00 開戰',
+            twTime: '台灣 22:00 開戰',
+            colorClass: 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50',
+            dotColor: 'bg-emerald-400',
+            description: '三方聯盟大規模據點推線戰！今日同時有巨熊行動（時間調整為 UTC 15:05 熊1 / RGN熊2 UTC 13:20）。'
+          });
+        }
+      }
+
+      // 6. 後台手動配置活動
+      if (Array.isArray(appConfig.customEvents)) {
+        appConfig.customEvents.forEach((ce) => {
+          if (dateStr >= ce.startDate && dateStr <= (ce.endDate || ce.startDate)) {
+            events.push({
+              id: ce.id,
+              title: ce.badgeNote ? `${ce.title} [${ce.badgeNote}]` : ce.title,
+              enTitle: ce.enTitle || 'Custom Event',
+              category: ce.category || 'growth',
+              utcTime: ce.utcTime || 'UTC 00:00',
+              twTime: ce.twTime || '台灣 08:00',
+              colorClass: ce.isUncertain
+                ? 'bg-amber-500/20 text-amber-200 border border-dashed border-amber-400/60'
+                : 'bg-sky-500/20 text-sky-200 border border-sky-400/50',
+              dotColor: ce.isUncertain ? 'bg-amber-400' : 'bg-sky-400',
+              description: ce.description || '由管理員後台新增之活動排程。'
+            });
+          }
+        });
+      }
+
+      return events;
+    }
+
+    function renderCountdowns() {
+      const container = document.getElementById('countdown-grid');
+      const targets = [
+        { title: '雪原貿易站', en: 'Tundra Trading', date: '2026-12-07', tag: '週期不確定', color: 'border-amber-500/40 text-amber-300' },
+        { title: '釣魚錦標賽', en: 'Fishing Tournament', date: '2026-12-08', tag: 'W2 週二', color: 'border-cyan-500/40 text-cyan-300' },
+        { title: '冰封的寶藏', en: 'Frosty Fortune', date: '2026-12-11', tag: '無固定規律', color: 'border-amber-500/40 text-amber-300' },
+        { title: '幸運大轉盤', en: 'Lucky Wheel', date: '2026-12-15', tag: 'W3 週二', color: 'border-fuchsia-500/40 text-fuchsia-300' },
+        { title: '國戰 & 大亂鬥', en: 'Sunfire / Wild Brawl', date: '2026-12-19', tag: 'W3 週六', color: 'border-rose-500/40 text-rose-300' },
+        { title: '最強王國 SVS', en: 'State of Power', date: '2026-12-28', tag: 'W1 週一', color: 'border-red-500/40 text-red-300' }
+      ];
+
+      container.innerHTML = targets.map((item) => {
+        const days = diffDays(item.date, ANCHOR_TODAY_STR);
+        const [, m, d] = item.date.split('-');
+        return `
+          <button onclick="jumpToDate('${item.date}')" class="min-w-[138px] sm:min-w-0 snap-start shrink-0 text-left glass-panel rounded-xl p-2.5 sm:p-3 border ${item.color} hover:bg-slate-800/90 transition group">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900/90 text-slate-300">${item.tag}</span>
+              <span class="text-[11px] font-mono text-slate-400 group-hover:text-white">${Number(m)}/${Number(d)}</span>
+            </div>
+            <div class="mt-1.5 sm:mt-2 font-bold text-xs sm:text-sm text-white truncate">${item.title}</div>
+            <div class="hidden sm:block text-[10px] text-slate-400 truncate">${item.en}</div>
+            <div class="mt-1 sm:mt-2 flex items-baseline gap-1">
+              <span class="text-base sm:text-xl font-black font-mono text-sky-300">${days}</span>
+              <span class="text-[11px] text-slate-400">天後</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button onclick="setCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+            isActive
+              ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25'
+              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700/80 border border-slate-700/60'
+          }">
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      const monthLabel = document.getElementById('current-month-label');
+      monthLabel.textContent = `${currentYear}年 ${currentMonth + 1}月`;
+
+      const firstDayStr = formatDateStr(currentYear, currentMonth, 1);
+      const startOffset = getWeekdayMonZero(firstDayStr);
+      const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+
+      let cellsHtml = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="calendar-cell bg-slate-950/70 p-1.5 opacity-40"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = formatDateStr(currentYear, currentMonth, day);
+        const cycle = getCycleInfo(dateStr);
+        const allEvents = getEventsForDate(dateStr);
+        const filteredEvents = activeCategory === 'all'
+          ? allEvents
+          : allEvents.filter((e) => e.category === activeCategory);
+
+        const isSelected = dateStr === selectedDateStr;
+        const isAnchorToday = dateStr === ANCHOR_TODAY_STR;
+        const hasBear = allEvents.some((e) => e.category === 'bear');
+
+        const visibleEvents = filteredEvents.slice(0, 3);
+        const overflowCount = filteredEvents.length - visibleEvents.length;
+
+        cellsHtml += `
+          <div onclick="selectDate('${dateStr}')" class="calendar-cell relative p-1.5 sm:p-2 cursor-pointer flex flex-col justify-between transition ${
+            isSelected
+              ? 'bg-sky-500/15 ring-2 ring-inset ring-sky-400 z-10'
+              : 'hover:bg-slate-800/50'
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <div class="flex items-center gap-1">
+                  <span class="text-xs sm:text-sm font-extrabold font-mono ${
+                    isAnchorToday
+                      ? 'px-1.5 py-0.2 rounded-md bg-sky-400 text-slate-950'
+                      : isSelected
+                        ? 'text-sky-300'
+                        : 'text-slate-200'
+                  }">${day}</span>
+                  ${isAnchorToday ? '<span class="hidden sm:inline text-[10px] font-bold text-sky-300">今日</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1">
+                  ${hasBear ? '<span class="text-[11px]" title="今日有巨熊行動">🐻</span>' : ''}
+                  ${cycle.dayOfWeek === 0 ? `<span class="hidden md:inline-block px-1 py-0.2 rounded text-[9px] font-bold ${cycle.badgeClass}">${cycle.code}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="hidden sm:flex flex-col gap-1 mt-1">
+                ${visibleEvents.map((ev) => `
+                  <div class="px-1.5 py-0.5 rounded text-[10px] font-medium truncate border ${ev.colorClass}" title="${ev.title} (${displayTz === 'UTC' ? ev.utcTime : ev.twTime})">
+                    ${ev.title}
+                  </div>
+                `).join('')}
+                ${overflowCount > 0 ? `<div class="text-[10px] text-slate-400 font-semibold pl-1">+ 還有 ${overflowCount} 項</div>` : ''}
+              </div>
+
+              <div class="flex sm:hidden flex-wrap gap-1 mt-1.5">
+                ${filteredEvents.map((ev) => `
+                  <span class="w-2 h-2 rounded-full ${ev.dotColor}"></span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="h-0.5 w-full rounded-full mt-1.5 opacity-60 ${cycle.cellTopBar}"></div>
+          </div>
+        `;
+      }
+
+      const totalCells = startOffset + daysInMonth;
+      const trailingCells = (7 - (totalCells % 7)) % 7;
+      for (let i = 0; i < trailingCells; i++) {
+        cellsHtml += `<div class="calendar-cell bg-slate-950/70 p-1.5 opacity-40"></div>`;
+      }
+
+      grid.innerHTML = cellsHtml;
+    }
+
+    function renderDayDetail() {
+      const cycle = getCycleInfo(selectedDateStr);
+      const allEvents = getEventsForDate(selectedDateStr);
+      const filteredEvents = activeCategory === 'all'
+        ? allEvents
+        : allEvents.filter((e) => e.category === activeCategory);
+
+      document.getElementById('detail-date-str').textContent = selectedDateStr.replace(/-/g, '/');
+      document.getElementById('detail-weekday-str').textContent = cycle.weekdayName;
+
+      const todayBadge = document.getElementById('detail-today-badge');
+      if (selectedDateStr === ANCHOR_TODAY_STR) {
+        todayBadge.classList.remove('hidden');
+      } else {
+        todayBadge.classList.add('hidden');
+      }
+
+      const cycleBanner = document.getElementById('detail-cycle-banner');
+      cycleBanner.className = `mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${cycle.badgeClass}`;
+      cycleBanner.innerHTML = `<span>四週循環：第 ${cycle.weekIndex} 週 · ${cycle.name} (${cycle.code})</span>`;
+
+      const tipsContainer = document.getElementById('detail-tactical-tips');
+      const customDayNotes = (appConfig.dayNotes && appConfig.dayNotes[selectedDateStr]) || [];
+      const autoTips = [...customDayNotes];
+
+      if ((cycle.weekIndex === 1 || cycle.weekIndex === 3) && cycle.dayOfWeek === 2) {
+        autoTips.push('明日週四為【訓練士兵】衝分日，記得提前預約「教育部長」官職，高效訓練技能留到週四再開！');
+      }
+      if (cycle.dayOfWeek === 6) {
+        autoTips.push('每週日 UTC 08:00（台灣 16:00）後可開啟艾格妮絲(Agnes)情報任務先解完暫不領獎，留待週一「烈焰與獠牙」領取。');
+      }
+
+      if (autoTips.length > 0) {
+        tipsContainer.innerHTML = `
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1.5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <span>⚡</span> 當日戰術重點提醒
+            </div>
+            <ul class="space-y-1 text-xs text-slate-200 list-disc list-inside leading-relaxed">
+              ${autoTips.map((tip) => `<li>${tip}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      } else {
+        tipsContainer.innerHTML = '';
+      }
+
+      document.getElementById('detail-event-count').textContent = `${filteredEvents.length} 項`;
+      const listContainer = document.getElementById('detail-events-list');
+
+      if (filteredEvents.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-8 text-xs text-slate-400 bg-slate-900/50 rounded-xl border border-slate-800">
+            此分類篩選下當日無符合活動，請切換回「全部活動」檢視。
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredEvents.map((ev) => {
+        const primaryTime = displayTz === 'UTC' ? ev.utcTime : ev.twTime;
+        const secondaryTime = displayTz === 'UTC' ? ev.twTime : ev.utcTime;
+        return `
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 p-3 space-y-1.5 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold border ${ev.colorClass}">
+                  ${ev.title}
+                </span>
+                <div class="text-[11px] text-slate-400 mt-0.5 font-mono">${ev.enTitle}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold font-mono text-sky-300">${primaryTime}</div>
+                <div class="text-[10px] font-mono text-slate-500">${secondaryTime}</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed pt-1 border-t border-slate-800/80">
+              ${ev.description}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBanner() {
+      const todayCycle = getCycleInfo(ANCHOR_TODAY_STR);
+      document.getElementById('banner-week-badge').textContent =
+        `目前基準週期：第 ${todayCycle.weekIndex} 週【${todayCycle.name} ${todayCycle.code}】`;
+      document.getElementById('banner-message').textContent =
+        appConfig.bannerAnnouncement || DEFAULT_CONFIG.bannerAnnouncement;
+    }
+
+    function updateTzUI() {
+      const btnUtc = document.getElementById('tz-btn-utc');
+      const btnTw = document.getElementById('tz-btn-tw');
+      const label = document.getElementById('tz-indicator-label');
+
+      if (displayTz === 'UTC') {
+        btnUtc.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-sky-500 text-slate-950 transition';
+        btnTw.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+        label.textContent = '時段：UTC 世界時間';
+      } else {
+        btnTw.className = 'px-2 py-1 rounded-md text-[11px] font-bold bg-sky-500 text-slate-950 transition';
+        btnUtc.className = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+        label.textContent = '時段：台灣時間 (UTC+8)';
+      }
+    }
+
+    function startClocks() {
+      function tick() {
+        const now = new Date();
+        const utcStr = now.toISOString().substring(11, 19);
+        const twTime = new Date(now.getTime() + 8 * 3600 * 1000);
+        const twStr = twTime.toISOString().substring(11, 19);
+
+        const elUtc = document.getElementById('clock-utc');
+        const elTw = document.getElementById('clock-tw');
+        const mUtc = document.getElementById('mobile-clock-utc');
+        const mTw = document.getElementById('mobile-clock-tw');
+
+        if (elUtc) elUtc.textContent = utcStr;
+        if (elTw) elTw.textContent = twStr;
+        if (mUtc) mUtc.textContent = utcStr;
+        if (mTw) mTw.textContent = twStr;
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function setTimezone(tz) {
+      displayTz = tz;
+      updateTzUI();
+      renderCalendar();
+      renderDayDetail();
+      showToast(tz === 'UTC' ? '🕒 已切換為 UTC 標準時間顯示' : '🕒 已切換為台灣時間 (UTC+8) 顯示');
+    }
+
+    function setCategory(catId) {
+      activeCategory = catId;
+      renderCategoryFilters();
+      renderCalendar();
+      renderDayDetail();
+    }
+
+    function navigatePeriod(delta) {
+      // 手機版在「本週時間軸」模式下按左右鍵直接切換上一週/下一週；月曆模式則切換上下月
+      if (window.innerWidth < 1024 && mobileViewMode === 'week') {
+        const nextDate = addDaysToDateStr(selectedDateStr, delta * 7);
+        jumpToDate(nextDate);
+        return;
+      }
+      changeMonth(delta);
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear += 1;
+      } else if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear -= 1;
+      }
+      renderCalendar();
+    }
+
+    function selectDate(dateStr, scrollToDetail = false) {
+      selectedDateStr = dateStr;
+      renderMobileWeekStrip();
+      renderCalendar();
+      renderDayDetail();
+      if (scrollToDetail && window.innerWidth < 1024) {
+        const panel = document.getElementById('day-detail-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function jumpToDate(dateStr) {
+      const [y, m] = dateStr.split('-').map(Number);
+      currentYear = y;
+      currentMonth = m - 1;
+      selectedDateStr = dateStr;
+      renderMobileWeekStrip();
+      renderCalendar();
+      renderDayDetail();
+    }
+
+    function jumpToAnchorToday() {
+      jumpToDate(ANCHOR_TODAY_STR);
+      showToast('📅 已定位至基準日 2026/12/05（週六）');
+    }
+
+    function handleExternalRoute(e, moduleName) {
+      if (window.location.protocol === 'about:' || window.location.href.includes('srcdoc')) {
+        e.preventDefault();
+        showToast(`🔗 將導向同網域獨立頁面：${moduleName}`);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    function renderAll() {
+      applyFontSizeClass(currentFontSize);
+      updateFontSizeUI();
+      renderBanner();
+      renderCountdowns();
+      renderCategoryFilters();
+      updateTzUI();
+      renderMobileWeekStrip();
+      renderCalendar();
+      renderDayDetail();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyFontSizeClass(currentFontSize);
+      setMobileView('week');
+      startClocks();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
