@@ -397,7 +397,6 @@
   <!-- ==================== Firebase Firestore SDK (已內嵌 RGN #2647 專案金鑰) ==================== -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const EMBEDDED_FIREBASE_CONFIG = {
@@ -418,10 +417,7 @@
 
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        const auth = getAuth(app);
         fbDb = getFirestore(app);
-
-        await signInAnonymously(auth);
 
         isCloudReady = true;
         if (loginBadge) {
