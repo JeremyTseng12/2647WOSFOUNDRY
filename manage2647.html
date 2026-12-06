@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RGN #2647 管理員後台 | 活動與帳號控制中心</title>
+  <title>RGN #2647 管理員後台</title>
+  <link rel="icon" href="https://i.ibb.co/XkJvYtym/wos.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,9 +53,11 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="panel-card rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center mx-auto text-2xl font-black">
-          🛡️
-        </div>
+        <img
+          src="https://i.ibb.co/XkJvYtym/wos.jpg"
+          alt="RGN #2647"
+          class="w-12 h-12 rounded-xl object-cover border border-sky-400/40 mx-auto shadow-md shadow-sky-500/20"
+        />
         <h1 class="text-xl font-extrabold text-white tracking-tight">RGN #2647 管理員登入</h1>
         <p class="text-xs text-slate-400">請輸入管理員帳號與密碼以進入行事曆與系統後台</p>
       </div>
@@ -84,26 +87,25 @@
           <span id="login-fb-badge" class="font-mono text-sky-400">正在連線 rgn2647...</span>
         </div>
         <div class="flex items-center justify-end text-xs">
-          <a href="./index.html" class="text-slate-400 hover:text-white">
+          <a href="./rgn2647" class="text-slate-400 hover:text-white">
             ← 返回前台行事曆
           </a>
         </div>
-        <p class="text-[11px] text-slate-500 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-          首次預設管理員帳號：<code class="text-sky-300">rgn2647</code> / 密碼：<code class="text-sky-300">admin2647</code>（登入後可至「管理帳號」修改或新增）
-        </p>
       </div>
     </div>
   </div>
 
   <!-- ==================== 2. 後台主介面 (Admin Workspace) ==================== -->
   <div id="admin-workspace" class="hidden min-h-screen flex-col">
-    <!-- 頂部工具列 (風格與兵工廠系統一致：簡潔、分頁切換、儲存按鈕) -->
+    <!-- 頂部工具列 -->
     <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center font-black">
-            ⚙️
-          </div>
+          <img
+            src="https://i.ibb.co/XkJvYtym/wos.jpg"
+            alt="RGN #2647"
+            class="w-9 h-9 rounded-xl object-cover border border-sky-400/40 shrink-0"
+          />
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold text-white">RGN #2647 管理員後台</h1>
@@ -111,7 +113,7 @@
                 本機快取模式
               </span>
             </div>
-            <p class="text-xs text-slate-400 hidden sm:block">活動排程總管 · 置頂公告 · 管理員帳號權限</p>
+            <p class="text-xs text-slate-400 hidden sm:block">活動排程總管 · 中英置頂公告 · 管理員帳號權限</p>
           </div>
         </div>
 
@@ -120,7 +122,7 @@
           <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
             <span>👤</span> <strong id="current-admin-name" class="text-sky-300">rgn2647</strong>
           </span>
-          <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <a href="./rgn2647" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
             📅 前台行事曆
           </a>
           <button onclick="saveAndPublishAll()" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20 transition flex items-center gap-1.5">
@@ -148,12 +150,24 @@
 
       <!-- ==================== 分頁 A：所有活動管理 ==================== -->
       <div id="tab-panel-events" class="space-y-5">
-        <!-- 置頂公告快捷列 -->
-        <div class="panel-card rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3">
-          <div class="shrink-0 flex items-center gap-2 text-xs font-bold text-sky-300">
-            <span>📢</span> 置頂跑馬燈公告：
+        <!-- 置頂雙語公告設定區 -->
+        <div class="panel-card rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-sky-300">
+              <span>📢</span> 置頂跑馬燈公告（中 / 英雙語同步）
+            </div>
+            <span class="text-[11px] text-slate-400">前台切換至 EN 時會自動顯示英文版公告</span>
           </div>
-          <input id="banner-input" type="text" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" placeholder="輸入首頁最上方的聯盟戰術公告..." />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">繁體中文公告</label>
+              <input id="banner-input" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" placeholder="輸入繁體中文聯盟戰術公告..." />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">英文公告 (English Announcement)</label>
+              <input id="banner-input-en" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono text-sky-200 focus:outline-none focus:border-sky-400" placeholder="Enter English announcement for international members..." />
+            </div>
+          </div>
         </div>
 
         <!-- 活動管理工具列（搜尋、分類過濾、新增活動按鈕） -->
@@ -173,7 +187,7 @@
             </button>
           </div>
 
-          <!-- 所有活動列表 (桌機表格 + 手機卡片自適應) -->
+          <!-- 所有活動列表 -->
           <div class="overflow-x-auto rounded-xl border border-slate-800">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -182,7 +196,7 @@
                   <th class="py-3 px-3.5">活動名稱 (中 / 英)</th>
                   <th class="py-3 px-3.5">週期規律 / 日期</th>
                   <th class="py-3 px-3.5">時間段 (UTC / 台灣)</th>
-                  <th class="py-3 px-3.5 hidden lg:table-cell">戰術備註</th>
+                  <th class="py-3 px-3.5 hidden lg:table-cell">自訂備註</th>
                   <th class="py-3 px-3.5 text-right">操作</th>
                 </tr>
               </thead>
@@ -246,11 +260,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">活動中文名稱 *</label>
-            <input id="modal-evt-title" type="text" required placeholder="例如：雪原貿易站" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
+            <input id="modal-evt-title" type="text" required placeholder="例如：冰封的寶藏" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">英文名稱</label>
-            <input id="modal-evt-en" type="text" placeholder="例如：Tundra Trading Station" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+            <label class="block text-xs font-bold text-slate-300 mb-1">英文名稱 (English Title)</label>
+            <input id="modal-evt-en" type="text" placeholder="例如：Frosty Fortune" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
           </div>
         </div>
 
@@ -303,14 +317,26 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">狀態標籤（選填）</label>
-          <input id="modal-evt-badge" type="text" placeholder="例如：週期不確定、無固定規律（留空則不顯示標籤）" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-amber-300" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">中文狀態標籤（選填）</label>
+            <input id="modal-evt-badge" type="text" placeholder="例如：無固定規律（留空則不顯示）" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-amber-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">英文狀態標籤（選填）</label>
+            <input id="modal-evt-badge-en" type="text" placeholder="例如：Irregular（留空則不顯示）" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-amber-300" />
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">戰術說明與注意事項</label>
-          <textarea id="modal-evt-desc" rows="3" placeholder="輸入顯示在行事曆右側詳情面板的活動提示..." class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">中文備註說明（選填，留空則不顯示）</label>
+            <textarea id="modal-evt-desc" rows="2" placeholder="僅在需要補充說明時填寫..." class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">英文備註說明（選填，留空則不顯示）</label>
+            <textarea id="modal-evt-desc-en" rows="2" placeholder="Optional English note..." class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400"></textarea>
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
@@ -418,7 +444,6 @@
       }
     }
 
-    // 從 Firestore 讀取所有管理員帳號
     window.cloudFetchAdminAccounts = async () => {
       if (!isCloudReady || !fbDb) return null;
       const colRef = collection(fbDb, 'artifacts', 'rgn2647', 'public', 'data', 'admin_accounts');
@@ -428,7 +453,6 @@
       return list;
     };
 
-    // 寫入或更新單一管理員帳號至 Firestore
     window.cloudSaveAdminAccount = async (accountObj) => {
       if (!isCloudReady || !fbDb) return false;
       const docRef = doc(fbDb, 'artifacts', 'rgn2647', 'public', 'data', 'admin_accounts', accountObj.username);
@@ -436,7 +460,6 @@
       return true;
     };
 
-    // 從 Firestore 刪除管理員帳號
     window.cloudDeleteAdminAccount = async (username) => {
       if (!isCloudReady || !fbDb) return false;
       const docRef = doc(fbDb, 'artifacts', 'rgn2647', 'public', 'data', 'admin_accounts', username);
@@ -444,7 +467,6 @@
       return true;
     };
 
-    // 讀取雲端行事曆設定
     window.cloudFetchCalendarConfig = async () => {
       if (!isCloudReady || !fbDb) return null;
       const docRef = doc(fbDb, 'artifacts', 'rgn2647', 'public', 'data', 'calendar_config', 'main');
@@ -452,7 +474,6 @@
       return snap.exists() ? snap.data() : null;
     };
 
-    // 寫入雲端行事曆設定
     window.cloudSaveCalendarConfig = async (payload) => {
       if (!isCloudReady || !fbDb) return false;
       const docRef = doc(fbDb, 'artifacts', 'rgn2647', 'public', 'data', 'calendar_config', 'main');
@@ -471,9 +492,7 @@
     const STORAGE_KEY = 'wos_rgn_calendar_config_v1';
     const ACCOUNTS_STORAGE_KEY = 'wos_rgn_admin_accounts_v1';
     const SESSION_KEY = 'wos_rgn_admin_session_user';
-    const FB_CONFIG_STORAGE_KEY = 'wos_rgn_firebase_config_v1';
 
-    // 預設管理員帳號（首次使用無雲端資料時自動初始化）
     const DEFAULT_ACCOUNTS = [
       {
         username: 'rgn2647',
@@ -483,46 +502,42 @@
       }
     ];
 
-    // 系統所有固定規律活動總表（供後台總覽、編輯覆寫與啟用/停用控制）
+    // 過濾舊版系統預設文字，確保未手動填寫說明的項目保持乾淨
+    const LEGACY_BOILERPLATE_NOTES = new Set([
+      '大作戰期間建議於小盟（M29/777）發車、收車與搶車，並記得關閉顯示 2647 的車；商店於週二結束前兌換完畢。',
+      '尋寶特訓每日任務記得解完，活動結束前務必將尋寶代幣兌換完畢。',
+      '由管理員後台新增之活動排程。'
+    ]);
+
+    // 系統所有固定規律活動總表（已對齊最新週期與清空預設筆記）
     const MASTER_RECURRING_EVENTS = [
-      { id: 'sys-svs', title: '最強王國 (SVS)', enTitle: 'State of Power', category: 'major', ruleText: '四週循環 · 第 1 週（週一～週六）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '週一至週五備戰衝分，週六跨服決戰王城。' },
-      { id: 'sys-as', title: '聯盟大作戰 (AS)', enTitle: 'Alliance Showdown', category: 'major', ruleText: '四週循環 · 第 2 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '大作戰期間發車、收車、劫車在小盟（M29/777），留意週末返回 RGN 領獎與打兵工廠。' },
-      { id: 'sys-koi', title: '凍土之王（最強領主）', enTitle: 'King of Icefield', category: 'major', ruleText: '四週循環 · 第 3 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '週六為國戰（本服王城戰），配合全軍參戰（兄弟連）與歡樂大亂鬥。' },
-      { id: 'sys-am', title: '聯盟總動員 (AM)', enTitle: 'Alliance Mobilization', category: 'major', ruleText: '四週循環 · 第 4 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '先接任務再執行，週末有週六峽谷會戰與週日兵工廠爭奪戰。' },
-      { id: 'sys-bear', title: '巨熊行動 (獵熊)', enTitle: 'Bear Hunt', category: 'bear', ruleText: '每 48 小時循環（每兩天一次）', utcTime: 'UTC 14:00 熊2 / 14:45 熊1', twTime: '台灣 22:00 熊2 / 22:45 熊1', description: '遇週五要塞改為單場 UTC 14:50 熊1；遇週六峽谷改為 UTC 15:05 熊1。' },
-      { id: 'sys-ac', title: '聯盟爭霸賽', enTitle: 'Alliance Championship', category: 'war', ruleText: '每週固定（週一～週二報名，週五發獎）', utcTime: '週五 UTC 12:00 發放獎勵', twTime: '週五 台灣 20:00 發放獎勵', description: '週一至週二報名路線，週五 UTC 12:00 準時發放結算大獎勵。' },
-      { id: 'sys-fortress', title: '要塞 / 堡壘戰', enTitle: 'Stronghold / Fortress', category: 'war', ruleText: '每週固定 · 週五', utcTime: 'UTC 09:00 / 13:00 / 14:00', twTime: '台灣 17:00 / 21:00 / 22:00', description: '每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。' },
-      { id: 'sys-hoh', title: '英雄殿堂', enTitle: 'Hall of Heroes', category: 'growth', ruleText: '每週固定（週日開啟 ～ 週二結束）', utcTime: '週日 UTC 00:00 開啟', twTime: '週日 台灣 08:00 開啟', description: '週日開啟後建議等週一搭配花鑽石任務購買代幣，週二結束前務必兌換。' },
-      { id: 'sys-flame', title: '烈焰與獠牙', enTitle: 'Flame & Fang', category: 'growth', ruleText: '雙週輪替 · 第 1 & 3 週（週一）', utcTime: 'UTC 00:00 開啟', twTime: '台灣 08:00 開啟', description: '前一天週日 UTC 08:00 後可先接艾格妮絲情報卡解完暫不領獎，週一領取衝分。' },
-      { id: 'sys-frostfire', title: '燃霜礦區', enTitle: 'Frostfire Mine', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二）', utcTime: '多場次報名入場', twTime: '依預約場次入場', description: '個人跨服採集搶礦戰場，進場前請預留空閒隊列並開啟採集加速。' },
-      { id: 'sys-wheel', title: '幸運大轉盤', enTitle: 'Lucky Wheel', category: 'growth', ruleText: '雙週輪替 · 第 1 & 3 週（週二～週四）', utcTime: '週二～週四（週五起結束）', twTime: '週二 08:00 ～ 週五 07:59', description: '僅週二與週三抽轉盤有備戰積分，週四為最後一天（無轉盤積分）。' },
-      { id: 'sys-joe', title: '瘋狂喬伊', enTitle: 'Crazy Joe', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二 & 週四）', utcTime: '週二 13:20 / 週四 14:00', twTime: '週二 21:20 / 週四 22:00', description: '共 20 波攻城，主力部隊派駐線上盟友城鎮，第 10、20 波總部守衛記得回防。' },
-      { id: 'sys-castle', title: '決戰王城', enTitle: 'Sunfire Castle', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週六）', utcTime: 'UTC 11:00 移動 / 12:00 開戰', twTime: '台灣 19:00 移動 / 20:00 開戰', description: '第 1 週為 SVS 跨服王城戰，第 3 週為國戰（本服王城戰）。' },
-      { id: 'sys-reaper', title: '英雄的使命（收割者）', enTitle: "Hero's Mission (Reaper)", category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '消耗體力刷野怪與集結冰原巨獸，召喚收割者領取高階獎勵。' },
-      { id: 'sys-foundry', title: '兵工廠爭奪戰', enTitle: 'Foundry Battle', category: 'war', ruleText: '雙週輪替 · 第 2 & 4 週（週日）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '週四 UTC 14:00 前勾選參戰，週日軍團 1 & 2 準時進場。' },
-      { id: 'sys-tundra-adv', title: '妙趣奇旅', enTitle: 'Tundra Adventure', category: 'growth', ruleText: '四週專屬 · 第 1 週（週五～週日）', utcTime: '週五開啟 ～ 週日結束', twTime: '週五 08:00 ～ 週一 07:59', description: '擲骰子探險活動，每日任務記得完成並領取擲骰次數。' },
-      { id: 'sys-fishing', title: '釣魚錦標賽', enTitle: 'Fishing Tournament', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週四）', utcTime: '週二開啟 ～ 週四結束', twTime: '週二 08:00 ～ 週五 07:59', description: '與除雪小隊雙週輪替，每日釣魚任務務必完成。' },
-      { id: 'sys-theater', title: '漫游劇場', enTitle: 'Wandering Theater', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週日）', utcTime: '週二開啟 ～ 週日結束', twTime: '週二 08:00 ～ 週一 07:59', description: '每日劇場任務記得解，累積門票兌換商店資源。' },
-      { id: 'sys-dream', title: '夢境尋憶', enTitle: 'Dreamscape', category: 'growth', ruleText: '四週專屬 · 第 3 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '凍土之王週限定活動，記得每日完成尋憶任務。' },
-      { id: 'sys-brawl', title: '歡樂大亂鬥', enTitle: 'Wild Brawl', category: 'war', ruleText: '四週專屬 · 第 3 週（週六～週日）', utcTime: '週六～週日（商店至下週一）', twTime: '週六 08:00 ～ 週一 07:59', description: '固定於國戰（凍土之王週）的週六與週日開啟，下週一記得清空商店。' },
-      { id: 'sys-snow', title: '除雪小隊', enTitle: 'Snowbusters', category: 'growth', ruleText: '四週專屬 · 第 4 週（週二～週四）', utcTime: '週二開啟 ～ 週四結束', twTime: '週二 08:00 ～ 週五 07:59', description: '與釣魚錦標賽雙週輪替，配合聯盟總動員任務效益更高。' },
-      { id: 'sys-canyon', title: '峽谷會戰', enTitle: 'Canyon Clash', category: 'war', ruleText: '四週專屬 · 第 4 週（週六）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '三方聯盟大規模據點推線戰，週四 UTC 14:00 前勾選參戰。' }
+      { id: 'sys-svs', title: '最強王國 (SVS)', enTitle: 'State of Power (SVS)', category: 'major', ruleText: '四週循環 · 第 1 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
+      { id: 'sys-as', title: '聯盟大作戰 (AS)', enTitle: 'Alliance Showdown', category: 'major', ruleText: '四週循環 · 第 2 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
+      { id: 'sys-koi', title: '凍土之王', enTitle: 'King of Icefield', category: 'major', ruleText: '四週循環 · 第 3 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
+      { id: 'sys-am', title: '聯盟總動員 (AM)', enTitle: 'Alliance Mobilization', category: 'major', ruleText: '四週循環 · 第 4 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
+      { id: 'sys-bear', title: '巨熊行動 (獵熊)', enTitle: 'Bear Hunt', category: 'bear', ruleText: '每 48 小時循環（每兩天一次）', utcTime: 'UTC 14:00 熊2 / 14:45 熊1', twTime: '台灣 22:00 熊2 / 22:45 熊1', description: '' },
+      { id: 'sys-ac', title: '聯盟爭霸賽', enTitle: 'Alliance Championship', category: 'war', ruleText: '每週固定（週一～週二報名，週五發獎）', utcTime: '週五 UTC 12:00 發放獎勵', twTime: '週五 台灣 20:00 發放獎勵', description: '' },
+      { id: 'sys-fortress', title: '要塞 / 堡壘戰', enTitle: 'Stronghold / Fortress', category: 'war', ruleText: '每週固定 · 週五', utcTime: 'UTC 09:00 / 13:00 / 14:00', twTime: '台灣 17:00 / 21:00 / 22:00', description: '' },
+      { id: 'sys-hoh', title: '英雄殿堂', enTitle: 'Hall of Heroes', category: 'growth', ruleText: '每週固定（週日開啟 ～ 週二結束）', utcTime: '週日 UTC 00:00 開啟', twTime: '週日 台灣 08:00 開啟', description: '' },
+      { id: 'sys-frostfire', title: '燃霜礦區', enTitle: 'Frostfire Mine', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二）', utcTime: '多場次報名入場', twTime: '依預約場次入場', description: '' },
+      { id: 'sys-wheel', title: '幸運大轉盤', enTitle: 'Lucky Wheel', category: 'growth', ruleText: '雙週輪替 · 第 1 & 3 週（週二～週四）', utcTime: '週二～週四（週五起結束）', twTime: '週二 08:00 ～ 週五 07:59', description: '' },
+      { id: 'sys-joe', title: '瘋狂喬伊', enTitle: 'Crazy Joe', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二 & 週四）', utcTime: '週二 13:20 / 週四 14:00', twTime: '週二 21:20 / 週四 22:00', description: '' },
+      { id: 'sys-castle', title: '決戰王城', enTitle: 'Sunfire Castle', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週六）', utcTime: 'UTC 11:00 移動 / 12:00 開戰', twTime: '台灣 19:00 移動 / 20:00 開戰', description: '' },
+      { id: 'sys-flame', title: '烈焰與獠牙', enTitle: 'Flame & Fang', category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週一）', utcTime: 'UTC 00:00 開啟', twTime: '台灣 08:00 開啟', description: '' },
+      { id: 'sys-reaper', title: '英雄的使命（收割者）', enTitle: "Hero's Mission (Reaper)", category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '' },
+      { id: 'sys-foundry', title: '兵工廠爭奪戰', enTitle: 'Foundry Battle', category: 'war', ruleText: '雙週輪替 · 第 2 & 4 週（週日）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '' },
+      { id: 'sys-tundra-adv', title: '妙趣奇旅', enTitle: 'Tundra Adventure', category: 'growth', ruleText: '四週專屬 · 第 1 週（週五～週日）', utcTime: '週五開啟 ～ 週日結束', twTime: '週五 08:00 ～ 週一 07:59', description: '' },
+      { id: 'sys-tundra-trade', title: '雪原貿易站', enTitle: 'Tundra Trading Station', category: 'growth', ruleText: '四週專屬 · 第 2 週（週一～週日）', utcTime: '週一開啟 ～ 週日結束', twTime: '週一 08:00 ～ 下週一 07:59', description: '' },
+      { id: 'sys-fishing', title: '釣魚錦標賽', enTitle: 'Fishing Tournament', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週四）', utcTime: '週二開啟 ～ 週四結束', twTime: '週二 08:00 ～ 週五 07:59', description: '' },
+      { id: 'sys-theater', title: '漫游劇場', enTitle: 'Wandering Theater', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週日）', utcTime: '週二開啟 ～ 週日結束', twTime: '週二 08:00 ～ 週一 07:59', description: '' },
+      { id: 'sys-dream', title: '夢境尋憶', enTitle: 'Dreamscape', category: 'growth', ruleText: '四週專屬 · 第 3 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '' },
+      { id: 'sys-shaved', title: '刨冰工坊', enTitle: 'Shaved Ice Workshop', category: 'growth', ruleText: '四週專屬 · 第 3 週（週三～週五，商店至週六）', utcTime: '週三～週五（商店至週六）', twTime: '商店至週日 07:59 結束', description: '' },
+      { id: 'sys-brawl', title: '歡樂大亂鬥', enTitle: 'Wild Brawl', category: 'war', ruleText: '四週專屬 · 第 3 週（週六～週日）', utcTime: '週六～週日（商店至下週一）', twTime: '週六 08:00 ～ 週一 07:59', description: '' },
+      { id: 'sys-snow', title: '除雪小隊', enTitle: 'Snowbusters', category: 'growth', ruleText: '四週專屬 · 第 4 週（週二～週四）', utcTime: '週二開啟 ～ 週四結束', twTime: '週二 08:00 ～ 週五 07:59', description: '' },
+      { id: 'sys-canyon', title: '峽谷會戰', enTitle: 'Canyon Clash', category: 'war', ruleText: '四週專屬 · 第 4 週（週六）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '' }
     ];
 
     const DEFAULT_CUSTOM_EVENTS = [
-      {
-        id: 'evt-tundra-trade-20261207',
-        title: '雪原貿易站',
-        enTitle: 'Tundra Trading Station',
-        category: 'growth',
-        startDate: '2026-12-07',
-        endDate: '2026-12-08',
-        utcTime: 'UTC 00:00 開啟',
-        twTime: '台灣 08:00 開啟',
-        badgeNote: '週期不確定',
-        description: '大作戰期間建議於小盟（M29/777）發車、收車與搶車，並記得關閉顯示 2647 的車；商店於週二結束前兌換完畢。',
-        enabled: true
-      },
       {
         id: 'evt-frosty-fortune-20261211',
         title: '冰封的寶藏',
@@ -531,9 +546,13 @@
         startDate: '2026-12-11',
         endDate: '2026-12-13',
         utcTime: 'UTC 00:00 開啟',
+        utcTimeEn: 'Starts UTC 00:00',
         twTime: '台灣 08:00 開啟',
+        twTimeEn: 'Starts UTC+8 08:00',
         badgeNote: '無固定規律',
-        description: '尋寶特訓每日任務記得解完，活動結束前務必將尋寶代幣兌換完畢。',
+        badgeNoteEn: 'Irregular',
+        description: '',
+        descriptionEn: '',
         enabled: true
       }
     ];
@@ -542,38 +561,57 @@
     let adminAccounts = loadLocalAccounts();
     let loggedInUser = sessionStorage.getItem(SESSION_KEY) || null;
 
+    function sanitizeCustomEvents(list) {
+      if (!Array.isArray(list)) return JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EVENTS));
+      return list
+        .filter((ce) => ce.id !== 'evt-tundra-trade-20261207')
+        .map((ce) => {
+          const cleanDesc = LEGACY_BOILERPLATE_NOTES.has((ce.description || '').trim()) ? '' : (ce.description || '');
+          return {
+            ...ce,
+            description: cleanDesc
+          };
+        });
+    }
+
     function loadLocalCalendarConfig() {
+      const defaultZhBanner = '本週為【最強王國 SVS】備戰週末！12/7 (週一) 起進入【聯盟大作戰 AS】，請注意週日 UTC 00:00 後讓採集部隊回城，並留意雪原貿易站開啟時間。';
+      const defaultEnBanner = 'State of Power (SVS) weekend! Alliance Showdown (AS) starts Monday 12/7. Recall gathering troops after Sunday UTC 00:00 and watch for Tundra Trading Station.';
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            bannerAnnouncement: parsed.bannerAnnouncement || '',
+            bannerAnnouncement: parsed.bannerAnnouncement !== undefined ? parsed.bannerAnnouncement : defaultZhBanner,
+            bannerAnnouncementEn: parsed.bannerAnnouncementEn !== undefined ? parsed.bannerAnnouncementEn : defaultEnBanner,
             cycleAnchorMonday: parsed.cycleAnchorMonday || '2026-11-30',
             bearAnchorDate: parsed.bearAnchorDate || '2026-11-30',
             fortressScheduleRule: parsed.fortressScheduleRule || {
               utcTime: 'UTC 09:00 / 13:00 / 14:00',
               twTime: '台灣 17:00 / 21:00 / 22:00',
-              note: '每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。'
+              twTimeEn: 'UTC+8 17:00 / 21:00 / 22:00',
+              note: '',
+              noteEn: ''
             },
             recurringOverrides: parsed.recurringOverrides || {},
-            customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EVENTS)),
-            dayNotes: parsed.dayNotes || {}
+            customEvents: sanitizeCustomEvents(parsed.customEvents)
           };
         }
       } catch (e) {}
       return {
-        bannerAnnouncement: '本週為【最強王國 SVS】備戰週末！12/7 (週一) 起進入【聯盟大作戰 AS】，請注意週日 UTC 00:00 後讓採集部隊回城，並留意雪原貿易站開啟時間。',
+        bannerAnnouncement: defaultZhBanner,
+        bannerAnnouncementEn: defaultEnBanner,
         cycleAnchorMonday: '2026-11-30',
         bearAnchorDate: '2026-11-30',
         fortressScheduleRule: {
           utcTime: 'UTC 09:00 / 13:00 / 14:00',
           twTime: '台灣 17:00 / 21:00 / 22:00',
-          note: '每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。'
+          twTimeEn: 'UTC+8 17:00 / 21:00 / 22:00',
+          note: '',
+          noteEn: ''
         },
         recurringOverrides: {},
-        customEvents: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EVENTS)),
-        dayNotes: {}
+        customEvents: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_EVENTS))
       };
     }
 
@@ -590,7 +628,6 @@
     }
 
     window.onCloudInitialized = async function () {
-      // 若已連線 Firebase，嘗試從 Firestore 同步最新帳號與活動清單
       if (window.cloudFetchAdminAccounts) {
         try {
           const cloudAccs = await window.cloudFetchAdminAccounts();
@@ -598,7 +635,6 @@
             adminAccounts = cloudAccs;
             localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(adminAccounts));
           } else if (Array.isArray(cloudAccs) && cloudAccs.length === 0) {
-            // 若雲端尚無任何管理員帳號，自動把預設帳號寫入 Firebase 初始化
             for (const acc of adminAccounts) {
               await window.cloudSaveAdminAccount(acc);
             }
@@ -616,7 +652,7 @@
               ...calendarConfig,
               ...cloudCfg,
               recurringOverrides: cloudCfg.recurringOverrides || {},
-              customEvents: Array.isArray(cloudCfg.customEvents) ? cloudCfg.customEvents : calendarConfig.customEvents
+              customEvents: sanitizeCustomEvents(cloudCfg.customEvents)
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(calendarConfig));
           }
@@ -640,7 +676,6 @@
       btn.disabled = true;
       btn.textContent = '驗證帳號中...';
 
-      // 若已連線 Firebase，登入前先即時拉取最新帳號列表核對
       if (window.cloudFetchAdminAccounts) {
         try {
           const latestAccs = await window.cloudFetchAdminAccounts();
@@ -673,6 +708,7 @@
       document.getElementById('current-admin-name').textContent = username;
 
       document.getElementById('banner-input').value = calendarConfig.bannerAnnouncement || '';
+      document.getElementById('banner-input-en').value = calendarConfig.bannerAnnouncementEn || '';
       renderAllEventsTable();
       renderAccountsTable();
     }
@@ -780,7 +816,7 @@
               <div class="text-[11px] font-mono text-slate-500">${ev.twTime || ''}</div>
             </td>
             <td class="py-3 px-3.5 hidden lg:table-cell text-xs text-slate-400 max-w-xs truncate" title="${ev.description || ''}">
-              ${ev.description || ''}
+              ${ev.description ? ev.description : '<span class="text-slate-600">（無）</span>'}
             </td>
             <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1.5">
               <button onclick="openEventModal('${ev.id}', '${ev.kind}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-slate-700 transition">
@@ -826,21 +862,22 @@
       document.getElementById('modal-evt-kind').value = kind;
 
       if (!id) {
-        // 新增模式
+        const todayIso = new Date().toISOString().slice(0, 10);
         modalTitle.textContent = '＋ 新增活動排程';
         cycleSelect.value = 'custom';
         cycleSelect.disabled = false;
         document.getElementById('modal-evt-title').value = '';
         document.getElementById('modal-evt-en').value = '';
         document.getElementById('modal-evt-cat').value = 'growth';
-        document.getElementById('modal-evt-start').value = '2026-12-07';
-        document.getElementById('modal-evt-end').value = '2026-12-08';
+        document.getElementById('modal-evt-start').value = todayIso;
+        document.getElementById('modal-evt-end').value = todayIso;
         document.getElementById('modal-evt-utc').value = 'UTC 00:00 開啟';
         document.getElementById('modal-evt-tw').value = '台灣 08:00 開啟';
         document.getElementById('modal-evt-badge').value = '';
+        document.getElementById('modal-evt-badge-en').value = '';
         document.getElementById('modal-evt-desc').value = '';
+        document.getElementById('modal-evt-desc-en').value = '';
       } else {
-        // 編輯模式
         const all = getMergedAllEvents();
         const ev = all.find((item) => item.id === id);
         if (!ev) return;
@@ -851,13 +888,15 @@
         document.getElementById('modal-evt-title').value = ev.title || '';
         document.getElementById('modal-evt-en').value = ev.enTitle || '';
         document.getElementById('modal-evt-cat').value = ev.category || 'growth';
-        document.getElementById('modal-evt-start').value = ev.startDate || '2026-12-07';
-        document.getElementById('modal-evt-end').value = ev.endDate || ev.startDate || '2026-12-08';
+        document.getElementById('modal-evt-start').value = ev.startDate || '';
+        document.getElementById('modal-evt-end').value = ev.endDate || ev.startDate || '';
         document.getElementById('modal-evt-rule-text').value = ev.ruleText || '';
         document.getElementById('modal-evt-utc').value = ev.utcTime || '';
         document.getElementById('modal-evt-tw').value = ev.twTime || '';
         document.getElementById('modal-evt-badge').value = ev.badgeNote || '';
+        document.getElementById('modal-evt-badge-en').value = ev.badgeNoteEn || '';
         document.getElementById('modal-evt-desc').value = ev.description || '';
+        document.getElementById('modal-evt-desc-en').value = ev.descriptionEn || '';
       }
 
       toggleModalDateFields();
@@ -894,10 +933,11 @@
       const utcTime = document.getElementById('modal-evt-utc').value.trim();
       const twTime = document.getElementById('modal-evt-tw').value.trim();
       const badgeNote = document.getElementById('modal-evt-badge').value.trim();
+      const badgeNoteEn = document.getElementById('modal-evt-badge-en').value.trim();
       const description = document.getElementById('modal-evt-desc').value.trim();
+      const descriptionEn = document.getElementById('modal-evt-desc-en').value.trim();
 
       if (!id) {
-        // 新增自訂活動
         const startDate = document.getElementById('modal-evt-start').value;
         const endDate = document.getElementById('modal-evt-end').value || startDate;
         if (!startDate) {
@@ -907,14 +947,16 @@
         calendarConfig.customEvents.unshift({
           id: `evt-${Date.now()}`,
           title,
-          enTitle: enTitle || 'Custom Event',
+          enTitle: enTitle || title,
           category,
           startDate,
           endDate,
           utcTime: utcTime || 'UTC 00:00 開啟',
           twTime: twTime || '台灣 08:00 開啟',
           badgeNote,
+          badgeNoteEn,
           description,
+          descriptionEn,
           isUncertain: Boolean(badgeNote),
           enabled: true
         });
@@ -933,12 +975,13 @@
             utcTime,
             twTime,
             badgeNote,
+            badgeNoteEn,
             description,
+            descriptionEn,
             isUncertain: Boolean(badgeNote)
           };
         }
       } else {
-        // 系統規律活動覆寫設定
         calendarConfig.recurringOverrides[id] = {
           ...(calendarConfig.recurringOverrides[id] || {}),
           title,
@@ -947,13 +990,17 @@
           utcTime,
           twTime,
           badgeNote,
-          description
+          badgeNoteEn,
+          description,
+          descriptionEn
         };
         if (id === 'sys-fortress') {
           calendarConfig.fortressScheduleRule = {
             utcTime,
             twTime,
-            note: description
+            twTimeEn: twTime.replace('台灣', 'UTC+8'),
+            note: description,
+            noteEn: descriptionEn
           };
         }
       }
@@ -1091,10 +1138,10 @@
     // ==================== 儲存並發布全部設定 (本機 + Firebase) ====================
     async function saveAndPublishAll() {
       calendarConfig.bannerAnnouncement = document.getElementById('banner-input').value.trim();
+      calendarConfig.bannerAnnouncementEn = document.getElementById('banner-input-en').value.trim();
       calendarConfig.updatedAt = new Date().toISOString();
       calendarConfig.updatedBy = loggedInUser || 'admin';
 
-      // 過濾出啟用中的自訂活動供前台顯示，同時保留完整陣列供後台管理
       const payloadForFrontend = {
         ...calendarConfig,
         customEvents: (calendarConfig.customEvents || []).filter((e) => e.enabled !== false)
@@ -1119,7 +1166,7 @@
         }
       }
 
-      showToast('✅ 已儲存至本機共用快取，切回 index.html 即可預覽最新內容！');
+      showToast('✅ 已儲存至本機共用快取，切回前台即可預覽最新內容！');
     }
 
     let toastTimer = null;
