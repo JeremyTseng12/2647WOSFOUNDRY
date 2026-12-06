@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RGN #2647 管理員後台</title>
+  <title>RGN #2647</title>
   <link rel="icon" href="https://i.ibb.co/XkJvYtym/wos.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -397,6 +397,7 @@
   <!-- ==================== Firebase Firestore SDK (已內嵌 RGN #2647 專案金鑰) ==================== -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const EMBEDDED_FIREBASE_CONFIG = {
@@ -417,7 +418,10 @@
 
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_FIREBASE_CONFIG);
+        const auth = getAuth(app);
         fbDb = getFirestore(app);
+
+        await signInAnonymously(auth);
 
         isCloudReady = true;
         if (loginBadge) {
