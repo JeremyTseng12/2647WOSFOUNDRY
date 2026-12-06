@@ -610,16 +610,12 @@
       </div>
     </div>
 
-    <!-- Firebase SDK (Modular v11.6.1) 雲端單次讀取 + 5分鐘快取模組 (已內嵌 RGN #2647 專案金鑰) -->
+    <!-- Firebase SDK (Modular v11.6.1) 雲端即時讀取模組 (已內嵌 RGN #2647 專案金鑰) -->
     <script type="module">
       import {
         initializeApp,
         getApps,
       } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-      import {
-        getAuth,
-        signInAnonymously,
-      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
       import {
         getFirestore,
         doc,
@@ -635,9 +631,6 @@
         appId: "1:367306959701:web:b8638ca98f159b30a01ddc",
       };
 
-      const FB_CACHE_TIME_KEY = "wos_rgn_fb_last_fetch_ts";
-      const CACHE_TTL_MS = 5 * 60 * 1000;
-
       function updateCloudBadge(status, labelKey) {
         const dot = document.getElementById("cloud-status-dot");
         const text = document.getElementById("cloud-status-text");
@@ -647,7 +640,6 @@
         const isEn = window.currentLang === "en";
         const labelMap = {
           connected: isEn ? "Cloud Synced" : "雲端已同步",
-          cached: isEn ? "Cached (5m)" : "雲端快取 (5m)",
           connecting: isEn ? "Syncing..." : "讀取中...",
           error: isEn ? "Sync Failed" : "連線失敗",
           offline: isEn ? "Local Default" : "離線預設",
@@ -656,8 +648,6 @@
 
         if (status === "connected") {
           dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
-        } else if (status === "cached") {
-          dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
         } else if (status === "connecting") {
           dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping";
         } else if (status === "error") {
@@ -672,27 +662,12 @@
       };
 
       async function fetchCalendarConfigOnce(forceRefresh = false) {
-        if (!forceRefresh) {
-          try {
-            const lastFetch = Number(
-              localStorage.getItem(FB_CACHE_TIME_KEY) || 0,
-            );
-            if (Date.now() - lastFetch < CACHE_TTL_MS) {
-              updateCloudBadge("cached", "cached");
-              return;
-            }
-          } catch (e) {}
-        }
-
         try {
           updateCloudBadge("connecting", "connecting");
           const app = getApps().length
             ? getApps()[0]
             : initializeApp(EMBEDDED_FIREBASE_CONFIG);
-          const auth = getAuth(app);
           const db = getFirestore(app);
-
-          await signInAnonymously(auth);
 
           const configDocRef = doc(
             db,
@@ -705,7 +680,6 @@
           );
           const snapshot = await getDoc(configDocRef);
 
-          localStorage.setItem(FB_CACHE_TIME_KEY, String(Date.now()));
           updateCloudBadge("connected", "connected");
 
           if (snapshot.exists()) {
@@ -721,7 +695,7 @@
             );
           }
         } catch (err) {
-          console.error("Firebase 單次讀取失敗:", err);
+          console.error("Firebase 讀取失敗:", err);
           updateCloudBadge("error", "error");
         }
       }
