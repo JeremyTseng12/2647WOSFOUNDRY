@@ -531,11 +531,6 @@
             </a>
           </div>
 
-          <!-- 當日重點備戰提示 -->
-          <div id="detail-tactical-tips" class="space-y-2">
-            <!-- 動態產生 -->
-          </div>
-
           <!-- 當日所有活動清單 -->
           <div>
             <h3
@@ -732,13 +727,12 @@
       }
 
       window.forceCloudRefresh = () => {
-        if (window.showToast) {
+        if (window.showToast)
           window.showToast(
             window.currentLang === "en"
               ? "🔄 Checking cloud for latest schedule..."
               : "🔄 正在從雲端重新檢查最新公告...",
           );
-        }
         fetchCalendarConfigOnce(true);
       };
 
@@ -781,8 +775,8 @@
       ];
 
       const DEFAULT_CONFIG = {
-        version: "1.0.4",
-        updatedAt: "2026-12-06T12:00:00Z",
+        version: "1.0.7",
+        updatedAt: "2026-12-06T12:40:00Z",
         bannerAnnouncement:
           "本週為【最強王國 SVS】備戰週末！12/7 (週一) 起進入【聯盟大作戰 AS】，請注意週日 UTC 00:00 後讓採集部隊回城，並留意雪原貿易站開啟時間。",
         bannerAnnouncementEn:
@@ -793,30 +787,10 @@
           utcTime: "UTC 09:00 / 13:00 / 14:00",
           twTime: "台灣 17:00 / 21:00 / 22:00",
           twTimeEn: "UTC+8 17:00 / 21:00 / 22:00",
-          note: "每週分配之要塞與堡壘編號不同，請依聯盟當週星標公告與指揮官標記準時集結進場。",
-          noteEn:
-            "Assigned Stronghold/Fortress numbers vary weekly. Follow alliance pinned notices and R4 markers to rally on time.",
+          note: "",
+          noteEn: "",
         },
         customEvents: [
-          {
-            id: "evt-tundra-trade-20261207",
-            title: "雪原貿易站",
-            enTitle: "Tundra Trading Station",
-            category: "growth",
-            startDate: "2026-12-07",
-            endDate: "2026-12-08",
-            utcTime: "UTC 00:00 開啟",
-            utcTimeEn: "Starts UTC 00:00",
-            twTime: "台灣 08:00 開啟",
-            twTimeEn: "Starts UTC+8 08:00",
-            badgeNote: "週期不確定",
-            badgeNoteEn: "Irregular",
-            description:
-              "大作戰期間建議於小盟（M29/777）發車、收車與搶車，並記得關閉顯示 2647 的車；商店於週二結束前兌換完畢。",
-            descriptionEn:
-              "During Alliance Showdown, dispatch, escort, and raid trucks in sub-alliances (M29/777) and hide State #2647 trucks. Redeem shop items before Tuesday ends.",
-            isUncertain: true,
-          },
           {
             id: "evt-frosty-fortune-20261211",
             title: "冰封的寶藏",
@@ -830,48 +804,18 @@
             twTimeEn: "Starts UTC+8 08:00",
             badgeNote: "無固定規律",
             badgeNoteEn: "Irregular",
-            description:
-              "尋寶特訓每日任務記得解完，活動結束前務必將尋寶代幣兌換完畢。",
-            descriptionEn:
-              "Complete daily Treasure Training quests and spend all Enigma Tokens before the event shop closes.",
+            description: "",
+            descriptionEn: "",
             isUncertain: true,
           },
         ],
-        dayNotes: {
-          "2026-12-05": [
-            "【SVS 決戰王城】UTC 11:00 開始移動王城位置，UTC 12:00 正式開戰！",
-            "不參戰者請於 UTC 14:30 前開啟 24 小時防護罩；參戰者 UTC 14:00 前離線開 24H 罩、UTC 14:00 後離線開 8H 罩。",
-            "UTC 14:00 ~ 22:00 嚴禁到野外採集，別忘了幫農場帳號開罩。",
-          ],
-          "2026-12-06": [
-            "【明日聯盟大作戰採集準備】請讓採集部隊在明日 UTC 00:00（台灣 08:00）之後再回到城內。",
-            "英雄殿堂的鑽石請留到明日（週一）再搭配聯盟大作戰或後續總動員使用。",
-            "冰火戰歌聯賽記得按三次讚領取鑽石。",
-          ],
-          "2026-12-07": [
-            "【RGN / 小盟切換】大作戰期間發車、收車、劫車在小盟（M29 / 777），週日～週一留小盟。",
-            "大作戰指定排名請以最少資源拿滿獎勵即可，切勿超分搶位。",
-          ],
-        },
-        dayNotesEn: {
-          "2026-12-05": [
-            "[SVS Sunfire Castle] Teleport to Castle area at UTC 11:00; Battle begins at UTC 12:00!",
-            "Non-fighters: Activate a 24h shield before UTC 14:30. Fighters: Pop a 24h shield if logging off before UTC 14:00, or an 8h shield after UTC 14:00.",
-            "NO resource gathering from UTC 14:00 to 22:00. Remember to shield farm accounts.",
-          ],
-          "2026-12-06": [
-            "[Alliance Showdown Gathering Prep] Time your gathering marches to return AFTER tomorrow's reset (UTC 00:00).",
-            "Save Hall of Heroes gem purchases for tomorrow (Monday) to double-dip with Alliance Showdown quests.",
-            "Remember to send 3 Likes in Frostdragon Tyrant / League to claim free gems.",
-          ],
-          "2026-12-07": [
-            "[Alliance Rotation] Stay in sub-alliances (M29 / 777) on Sun–Mon for sending, escorting, and raiding trucks.",
-            "Hit target Showdown milestones with minimum resources—avoid overspending for rank.",
-          ],
-        },
       };
 
-      // 常見中文標題/關鍵詞自動英譯對照（支援後台自訂標題自動轉英文）
+      const LEGACY_BOILERPLATE_NOTES = new Set([
+        "大作戰期間建議於小盟（M29/777）發車、收車與搶車，並記得關閉顯示 2647 的車；商店於週二結束前兌換完畢。",
+        "尋寶特訓每日任務記得解完，活動結束前務必將尋寶代幣兌換完畢。",
+        "由管理員後台新增之活動排程。",
+      ]);
       const AUTO_EN_TITLE_MAP = {
         雪原貿易站: "Tundra Trading Station",
         釣魚錦標賽: "Fishing Tournament",
@@ -901,7 +845,6 @@
         if (enText) return enText;
         if (!zhText) return "";
         if (AUTO_EN_TITLE_MAP[zhText]) return AUTO_EN_TITLE_MAP[zhText];
-        // 若後台公告為預設中文且無自訂英文，自動顯示英文預設公告
         if (zhText === DEFAULT_CONFIG.bannerAnnouncement) {
           return DEFAULT_CONFIG.bannerAnnouncementEn;
         }
@@ -932,8 +875,6 @@
           customEvents: Array.isArray(cloudData.customEvents)
             ? cloudData.customEvents
             : DEFAULT_CONFIG.customEvents,
-          dayNotes: cloudData.dayNotes || DEFAULT_CONFIG.dayNotes,
-          dayNotesEn: cloudData.dayNotesEn || DEFAULT_CONFIG.dayNotesEn,
         };
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
@@ -982,7 +923,6 @@
             "px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition";
         }
 
-        // 更新靜態介面文字
         document.getElementById("header-subtitle").textContent = isEn
           ? "Whiteout Survival · Alliance Tactical Schedule & Cycle Monitor"
           : "寒霜啟示錄 · 全聯盟戰術行事曆與週期監控";
@@ -1045,7 +985,6 @@
           ? "Admin"
           : "管理員後台";
 
-        // 更新四週圖例
         const legendList = document.getElementById("cycle-legend-list");
         legendList.innerHTML = isEn
           ? `
@@ -1061,7 +1000,6 @@
             <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium whitespace-nowrap">W4 聯盟總動員</span>
           `;
 
-        // 更新月曆星期表頭
         const wdHeader = document.getElementById("calendar-weekday-header");
         wdHeader.innerHTML = isEn
           ? `
@@ -1238,8 +1176,6 @@
             customEvents: Array.isArray(parsed.customEvents)
               ? parsed.customEvents
               : DEFAULT_CONFIG.customEvents,
-            dayNotes: parsed.dayNotes || DEFAULT_CONFIG.dayNotes,
-            dayNotesEn: parsed.dayNotesEn || DEFAULT_CONFIG.dayNotesEn,
           };
         } catch (e) {
           return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -1344,7 +1280,7 @@
           3: {
             weekIndex: 3,
             code: "KOI",
-            zhName: "凍土之王（最強領主）",
+            zhName: "凍土之王",
             enName: "King of Icefield",
             badgeClass: "bg-sky-500/20 text-sky-300 border border-sky-500/40",
             cellTopBar: "bg-sky-500/70",
@@ -1390,7 +1326,7 @@
         const isEn = currentLang === "en";
         const events = [];
 
-        // 1. 四週主軸大活動每日主題提示
+        // 1. 四週主軸大活動每日主題提示（不附帶額外筆記文字）
         const majorThemesZh = {
           1: [
             "SVS 備戰 D1：火晶 / 加速",
@@ -1484,9 +1420,7 @@
                 : w === 3
                   ? "bg-sky-400"
                   : "bg-emerald-400",
-          description: isEn
-            ? `Week ${w} of 4-week rotation: ${cycle.enName}. Pace your resources according to alliance notices and save items for upcoming point days.`
-            : `目前處於四週大循環第 ${w} 週【${cycle.zhName}】。請依照聯盟公告配速解任務，切勿提前消耗下週衝榜資源。`,
+          description: "",
         });
 
         // 2. 巨熊行動 (Bear Hunt) — 每 48 小時循環
@@ -1499,9 +1433,6 @@
           let twTime = isEn
             ? "UTC+8 22:00 Trap 2 / 22:45 Trap 1"
             : "台灣 22:00 熊2 / 22:45 熊1";
-          let note = isEn
-            ? "Regular 48-hour double Bear Hunt. Prepare rally squads and hero formations in advance."
-            : "每兩天一次常態雙場獵熊，請提前準備專精與集結隊伍。";
 
           if ((w === 1 || w === 3) && dow === 4) {
             utcTime = isEn
@@ -1510,9 +1441,6 @@
             twTime = isEn
               ? "UTC+8 22:50 Trap 1 Only"
               : "台灣 22:50 獵熊1（無熊2）";
-            note = isEn
-              ? "Due to Friday Stronghold/Fortress battles, only Bear Trap 1 will open today (no Trap 2)."
-              : "因週五要塞／堡壘戰，今日僅開單場獵熊1，無獵熊2。";
           } else if (w === 4 && dow === 5) {
             utcTime = isEn
               ? "UTC 15:05 Trap 1 / RGN Trap 2 13:20"
@@ -1520,9 +1448,6 @@
             twTime = isEn
               ? "UTC+8 23:05 Trap 1 / RGN Trap 2 21:20"
               : "台灣 23:05 熊1 / RGN熊2 21:20";
-            note = isEn
-              ? "Adjusted schedule due to Canyon Clash today. Check alliance markers before joining."
-              : "今日適逢【峽谷會戰】，獵熊時間配合軍團戰調整，請留意聯盟標記。";
           }
 
           events.push({
@@ -1534,7 +1459,7 @@
             colorClass:
               "bg-orange-500/20 text-orange-300 border border-orange-500/40",
             dotColor: "bg-orange-400",
-            description: note,
+            description: "",
           });
         }
 
@@ -1551,9 +1476,7 @@
             colorClass:
               "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40",
             dotColor: "bg-indigo-400",
-            description: isEn
-              ? "Register any lane and book Minister of Defense/Strategy titles. Follow pinned troop ratios; return to RGN to register during Showdown week."
-              : "可報任何路線，可預約國防/戰略部長，英雄與兵種比例請閱讀聯盟星標公告。大作戰週請注意返回 RGN 報名。",
+            description: "",
           });
         }
 
@@ -1569,9 +1492,7 @@
             colorClass:
               "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40",
             dotColor: "bg-indigo-400",
-            description: isEn
-              ? "Championship settlement rewards drop Friday at UTC 12:00. Return to RGN beforehand if currently in a sub-alliance (M29/777)."
-              : "週五 UTC 12:00 準時發放爭霸賽結算大獎勵！若人在小盟（M29/777），務必提前返回 RGN。",
+            description: "",
           });
 
           const fortRule =
@@ -1587,9 +1508,7 @@
               : fortRule.twTime || "台灣 17:00 / 21:00 / 22:00",
             colorClass: "bg-red-500/20 text-red-300 border border-red-500/40",
             dotColor: "bg-red-400",
-            description: isEn
-              ? fortRule.noteEn || DEFAULT_CONFIG.fortressScheduleRule.noteEn
-              : fortRule.note || DEFAULT_CONFIG.fortressScheduleRule.note,
+            description: "",
           });
         }
 
@@ -1620,29 +1539,12 @@
             colorClass:
               "bg-purple-500/20 text-purple-300 border border-purple-500/40",
             dotColor: "bg-purple-400",
-            description: isEn
-              ? "Wait until Monday to buy Hall of Heroes marks with gems so they count toward Alliance Showdown / Mobilization tasks. Redeem before Tuesday reset."
-              : "週日開啟後建議等週一搭配聯盟大作戰／總動員花鑽石任務購買英雄殿堂代幣，週二結束前務必兌換。",
+            description: "",
           });
         }
 
         // 4. 雙週輪替規律 (W1 SVS & W3 KOI)
         if (w === 1 || w === 3) {
-          if (dow === 0) {
-            events.push({
-              id: `ff-${dateStr}`,
-              title: isEn ? "Flame & Fang" : "烈焰與獠牙",
-              category: "growth",
-              utcTime: isEn ? "Starts UTC 00:00" : "UTC 00:00 開啟",
-              twTime: isEn ? "Starts UTC+8 08:00" : "台灣 08:00 開啟",
-              colorClass:
-                "bg-amber-500/20 text-amber-300 border border-amber-500/40",
-              dotColor: "bg-amber-400",
-              description: isEn
-                ? "Complete Agnes & Lighthouse Intel missions after Sunday UTC 08:00 without claiming, then claim them today for instant points."
-                : "前一天週日 UTC 08:00 後可先開啟艾格妮絲(Agnes)情報與一般情報解完暫不領獎，今日領取衝分！",
-            });
-          }
           if (dow === 1) {
             events.push({
               id: `ffm-${dateStr}`,
@@ -1653,9 +1555,7 @@
               colorClass:
                 "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40",
               dotColor: "bg-cyan-400",
-              description: isEn
-                ? "Solo cross-state mining battleground. Keep march queues free and activate Gathering Speed boost before entering."
-                : "個人跨服採集搶礦戰場，進場前請確保有足夠空閒隊列並開啟採集加速。",
+              description: "",
             });
           }
           if (dow >= 1 && dow <= 3) {
@@ -1672,13 +1572,7 @@
               colorClass:
                 "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40",
               dotColor: "bg-fuchsia-400",
-              description: isEn
-                ? w === 1
-                  ? "[IMPORTANT] Lucky Wheel spins ONLY give SVS Prep points on Tuesday & Wednesday—Thursday gives NO SVS points!"
-                  : "[IMPORTANT] Lucky Wheel spins ONLY give KOI points on Tuesday & Wednesday—Thursday is final day with no Wheel points."
-                : w === 1
-                  ? "【重要】SVS 備戰僅「週二與週三」抽轉盤有積分，週四抽沒有 SVS 備戰積分！"
-                  : "【重要】凍土之王僅「週二與週三」抽轉盤有積分，週四為最後一天（無轉盤積分）。",
+              description: "",
             });
           }
           if (dow === 1 || dow === 3) {
@@ -1704,9 +1598,7 @@
               colorClass:
                 "bg-rose-500/20 text-rose-300 border border-rose-500/40",
               dotColor: "bg-rose-400",
-              description: isEn
-                ? "20 waves total. Send your main troops to reinforce online allies' cities (recall gatherers). Recall garrison for HQ waves 10 & 20."
-                : "共 20 波攻城，請將主力部隊派出駐防線上盟友城鎮（採集部隊撤回或派去駐防），第 10、20 波總部守衛記得回防。",
+              description: "",
             });
           }
           if (dow === 5) {
@@ -1729,19 +1621,26 @@
                 : "台灣 19:00 移動 / 台灣 20:00 開戰",
               colorClass: "bg-red-600/25 text-red-200 border border-red-500/50",
               dotColor: "bg-red-500",
-              description: isEn
-                ? isSvs
-                  ? "Cross-state Castle Battle! Non-fighters pop 24h shield before UTC 10:00. NO gathering from UTC 10:00 to 22:00."
-                  : "Internal State Castle Battle alongside Brothers in Arms. Attacking furnaces or gathering tiles is strictly prohibited—score at Castle only."
-                : isSvs
-                  ? "跨服王城決戰！UTC 10:00 前未參戰者開 24H 罩，UTC 10:00~22:00 嚴禁採集。"
-                  : "本服王城爭奪戰（國戰），同時配合全軍參戰（兄弟連），嚴禁攻擊熔爐與採集點，僅於王城戰獲取分數。",
+              description: "",
             });
           }
         }
 
         // 雙週輪替規律 (W2 AS & W4 AM)
         if (w === 2 || w === 4) {
+          if (dow === 0) {
+            events.push({
+              id: `ff-${dateStr}`,
+              title: isEn ? "Flame & Fang" : "烈焰與獠牙",
+              category: "growth",
+              utcTime: isEn ? "Starts UTC 00:00" : "UTC 00:00 開啟",
+              twTime: isEn ? "Starts UTC+8 08:00" : "台灣 08:00 開啟",
+              colorClass:
+                "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+              dotColor: "bg-amber-400",
+              description: "",
+            });
+          }
           if (dow >= 2 && dow <= 4) {
             events.push({
               id: `hm-${dateStr}`,
@@ -1756,9 +1655,7 @@
               colorClass:
                 "bg-teal-500/20 text-teal-300 border border-teal-500/40",
               dotColor: "bg-teal-400",
-              description: isEn
-                ? "Spend stamina hunting beasts and Polar Terrors to summon Reapers for high-tier rewards."
-                : "消耗體力刷野怪與集結冰原巨獸，召喚收割者領取高階獎勵。",
+              description: "",
             });
           }
           if (dow === 6) {
@@ -1772,9 +1669,7 @@
               twTime: isEn ? "Battle UTC+8 22:00" : "台灣 22:00 開戰",
               colorClass: "bg-sky-500/20 text-sky-300 border border-sky-500/40",
               dotColor: "bg-sky-400",
-              description: isEn
-                ? "Check the Foundry Roster tab for legion & lane assignments! Heal all troops in Infirmary and recall all marches before entering."
-                : "參戰名單與路線分配請前往【兵工廠分配系統】查詢！開戰前請確保無傷兵在醫院、無出征部隊。",
+              description: "",
             });
           }
           if (dow === 3) {
@@ -1789,9 +1684,7 @@
               colorClass:
                 "bg-slate-700/60 text-sky-300 border border-sky-500/30",
               dotColor: "bg-sky-300",
-              description: isEn
-                ? "Confirm your Sunday Foundry Battle Legion 1 or Legion 2 registration (or opt out) before UTC 14:00 today."
-                : "請務必於今日 UTC 14:00 前勾選週日兵工廠軍團 1 或軍團 2 參戰（或棄權）。",
+              description: "",
             });
           }
         }
@@ -1811,13 +1704,26 @@
             colorClass:
               "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
             dotColor: "bg-emerald-400",
-            description: isEn
-              ? "Board dice adventure event. Complete daily missions to claim extra dice rolls."
-              : "擲骰子探險活動，每日任務記得完成並領取擲骰次數。",
+            description: "",
           });
         }
 
         if (w === 2) {
+          events.push({
+            id: `tundra-trade-${dateStr}`,
+            title: isEn
+              ? `Tundra Trading Station${dow === 0 ? " [Starts Today]" : dow === 6 ? " [Ends Today]" : ""}`
+              : `雪原貿易站 ${dow === 0 ? "[今日開啟]" : dow === 6 ? "[今日結束]" : ""}`,
+            category: "growth",
+            utcTime: isEn ? "Mon – Sun (All Week)" : "週一開啟 ～ 週日結束",
+            twTime: isEn
+              ? "Mon 08:00 – Next Mon 07:59 UTC+8"
+              : "週一 08:00 ～ 下週一 07:59",
+            colorClass:
+              "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+            dotColor: "bg-amber-400",
+            description: "",
+          });
           if (dow >= 1 && dow <= 3) {
             events.push({
               id: `fish-${dateStr}`,
@@ -1832,9 +1738,7 @@
               colorClass:
                 "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40",
               dotColor: "bg-cyan-400",
-              description: isEn
-                ? "Rotates bi-weekly with Snowbusters. Complete daily fishing quests to unlock catalog collections and city decorations."
-                : "與「除雪小隊」雙週輪替！每日釣魚任務務必完成，解鎖圖鑑拿裝飾與獎勵。",
+              description: "",
             });
           }
           if (dow >= 1 && dow <= 6) {
@@ -1851,30 +1755,10 @@
               colorClass:
                 "bg-violet-500/20 text-violet-300 border border-violet-500/40",
               dotColor: "bg-violet-400",
-              description: isEn
-                ? "Complete daily Theater quests and exchange tickets in the event shop."
-                : "每日劇場任務記得解，累積門票兌換商店資源。",
+              description: "",
             });
           }
 
-          const switchGuidesZh = {
-            0: "【小盟】留小盟（M29/777）發車、收車、劫車（關閉顯示 2647 的車）。",
-            1: "【晚間回 RGN】留 RGN 至 UTC 23:00（爭霸賽報名 & 凜風攻城戰），之後依勝負回小盟或留 RGN。",
-            2: "【往返提醒】UTC 11:00 & UTC 23:00 爭霸賽小獎勵（太忙可不回）；外出組給兵工廠名單。",
-            3: "【過夜 RGN】週四晚留 RGN 過夜至週五 UTC 00:00（兵工廠勾選 + 凜風攻城戰 + 要塞）。",
-            4: "【務必回 RGN】週五 UTC 12:00 前一定要回 RGN 領爭霸賽大獎勵！",
-            5: "【留守 RGN】週六 UTC 00:00 起留守 RGN 直到週日 UTC 00:00 新活動結算。",
-            6: "【領獎與兵工廠】週日 UTC 12:00 前回小盟領大作戰獎勵；UTC 14:00 前回 RGN 打兵工廠！",
-          };
-          const switchGuidesEn = {
-            0: "[Sub-Alliance] Stay in M29/777 to send, escort, and raid trucks (hide State #2647 trucks).",
-            1: "[Return to RGN] Stay in RGN until UTC 23:00 (Championship signup & Frostfire/Siege), then rotate as instructed.",
-            2: "[Check-in] UTC 11:00 & 23:00 Championship mini-rewards (optional if busy); sub-alliance members submit Foundry availability.",
-            3: "[Overnight in RGN] Stay in RGN Thursday night through Friday UTC 00:00 (Foundry signup + Siege + Stronghold).",
-            4: "[Must Return to RGN] Return to RGN before Friday UTC 12:00 to claim Alliance Championship settlement rewards!",
-            5: "[Hold in RGN] Remain in RGN from Saturday UTC 00:00 through Sunday UTC 00:00 reset.",
-            6: "[Rewards & Foundry] Visit sub-alliance before Sunday UTC 12:00 for Showdown rewards; return to RGN before UTC 14:00 for Foundry Battle!",
-          };
           events.push({
             id: `rgn-switch-${dateStr}`,
             title: isEn ? "RGN / Sub-Alliance Rotation" : "RGN / 小盟切換排程",
@@ -1884,7 +1768,7 @@
             colorClass:
               "bg-amber-500/20 text-amber-200 border border-amber-400/50",
             dotColor: "bg-amber-300",
-            description: isEn ? switchGuidesEn[dow] : switchGuidesZh[dow],
+            description: "",
           });
         }
 
@@ -1903,9 +1787,7 @@
               colorClass:
                 "bg-lime-500/20 text-lime-300 border border-lime-500/40",
               dotColor: "bg-lime-400",
-              description: isEn
-                ? "Hunt wild beasts to claim bonus speedups and resource chests."
-                : "刷野怪領取額外加速與資源箱。",
+              description: "",
             });
           }
           if (dow >= 2 && dow <= 4) {
@@ -1922,9 +1804,7 @@
               colorClass:
                 "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40",
               dotColor: "bg-indigo-400",
-              description: isEn
-                ? "King of Icefield week event. Complete daily missions to unlock reward chests."
-                : "凍土之王週限定活動，記得每日完成尋憶任務。",
+              description: "",
             });
           }
           if (dow >= 2 && dow <= 5) {
@@ -1946,9 +1826,7 @@
                 : "商店至週日 07:59 結束",
               colorClass: "bg-sky-500/20 text-sky-300 border border-sky-500/40",
               dotColor: "bg-sky-400",
-              description: isEn
-                ? "Craft shaved ice to redeem rewards. Saturday is the final shop redemption day."
-                : "製作刨冰兌換獎勵，週六為最後兌換日，切勿過期。",
+              description: "",
             });
           }
           if (dow === 4 || dow === 5) {
@@ -1962,16 +1840,14 @@
                 : "週五 08:00 ～ 週日 07:59",
               colorClass: "bg-red-500/20 text-red-300 border border-red-500/40",
               dotColor: "bg-red-400",
-              description: isEn
-                ? "⚠️ STATE RULE: Do NOT attack any cities or gathering tiles! Score points only during Saturday's Sunfire Castle Battle."
-                : "⚠️ 全服規定：禁止攻擊任何熔爐或野外採集點！僅在週六決戰王城中獲取分數。",
+              description: "",
             });
           }
           if (dow === 5 || dow === 6) {
             events.push({
               id: `brawl-${dateStr}`,
               title: isEn
-                ? `Crazy Joe / Wild Brawl${dow === 6 ? " [Ends Today]" : " [Weekend]"}`
+                ? `Wild Brawl${dow === 6 ? " [Ends Today]" : " [Weekend]"}`
                 : `歡樂大亂鬥 ${dow === 6 ? "[今日結束]" : "[國戰週末開啟]"}`,
               category: "war",
               utcTime: isEn
@@ -1983,9 +1859,7 @@
               colorClass:
                 "bg-pink-500/20 text-pink-300 border border-pink-500/40",
               dotColor: "bg-pink-400",
-              description: isEn
-                ? "Runs every King of Icefield weekend (Sat–Sun). Clear out the event shop before Monday reset."
-                : "固定於國戰（凍土之王週）的週六與週日開啟，下週一記得清空大亂鬥商店。",
+              description: "",
             });
           }
         }
@@ -2005,9 +1879,7 @@
               colorClass:
                 "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40",
               dotColor: "bg-cyan-400",
-              description: isEn
-                ? "Rotates bi-weekly with Fishing Tournament. Complete daily missions alongside Alliance Mobilization tasks."
-                : "與「釣魚錦標賽」雙週輪替！每日任務記得解，配合總動員任務效益更高。",
+              description: "",
             });
             events.push({
               id: `dawn-${dateStr}`,
@@ -2022,9 +1894,7 @@
               colorClass:
                 "bg-teal-500/20 text-teal-300 border border-teal-500/40",
               dotColor: "bg-teal-400",
-              description: isEn
-                ? "Mobilization week perk event—claim your daily milestone rewards."
-                : "總動員週常駐福利任務，記得每日領取獎勵。",
+              description: "",
             });
           }
           if (dow === 3) {
@@ -2039,9 +1909,7 @@
               colorClass:
                 "bg-slate-700/60 text-emerald-300 border border-emerald-500/30",
               dotColor: "bg-emerald-300",
-              description: isEn
-                ? "Double battle weekend ahead (Sat Canyon Clash, Sun Foundry Battle). Confirm participation or opt out for BOTH before UTC 14:00 today!"
-                : "本週末雙戰事（週六峽谷會戰、週日兵工廠爭奪戰），兩個活動都要在今日 UTC 14:00 前勾選參賽或棄權！",
+              description: "",
             });
           }
           if (dow === 5) {
@@ -2056,16 +1924,14 @@
               colorClass:
                 "bg-emerald-500/25 text-emerald-200 border border-emerald-400/50",
               dotColor: "bg-emerald-400",
-              description: isEn
-                ? "3-way alliance lane push battle! Bear Hunt also runs today on an adjusted schedule (Trap 1 UTC 15:05 / RGN Trap 2 UTC 13:20)."
-                : "三方聯盟大規模據點推線戰！今日同時有巨熊行動（時間調整為 UTC 15:05 熊1 / RGN熊2 UTC 13:20）。",
+              description: "",
             });
           }
         }
-
-        // 6. 後台手動配置活動
+        // 6. 後台手動配置活動（過濾舊版預設雪原貿易站避免重複）
         if (Array.isArray(appConfig.customEvents)) {
           appConfig.customEvents.forEach((ce) => {
+            if (ce.id === "evt-tundra-trade-20261207") return;
             if (
               dateStr >= ce.startDate &&
               dateStr <= (ce.endDate || ce.startDate)
@@ -2076,6 +1942,13 @@
               const badgeText = isEn
                 ? ce.badgeNoteEn || (ce.badgeNote ? "Special" : "")
                 : ce.badgeNote;
+
+              const rawDesc = isEn
+                ? ce.descriptionEn || ce.description || ""
+                : ce.description || "";
+              const cleanDesc = LEGACY_BOILERPLATE_NOTES.has(rawDesc.trim())
+                ? ""
+                : rawDesc;
 
               events.push({
                 id: ce.id,
@@ -2091,11 +1964,7 @@
                   ? "bg-amber-500/20 text-amber-200 border border-dashed border-amber-400/60"
                   : "bg-sky-500/20 text-sky-200 border border-sky-400/50",
                 dotColor: ce.isUncertain ? "bg-amber-400" : "bg-sky-400",
-                description: isEn
-                  ? ce.descriptionEn ||
-                    ce.description ||
-                    "Scheduled event added by Alliance Admin."
-                  : ce.description || "由管理員後台新增之活動排程。",
+                description: cleanDesc,
               });
             }
           });
@@ -2108,8 +1977,29 @@
         const container = document.getElementById("countdown-grid");
         const isEn = currentLang === "en";
 
-        // 1. 輪替休閒小活動（釣魚 / 刨冰 / 除雪 / 妙趣 四週輪替取最近一場）
+        // 1. 輪替活動（雪原貿易站 / 烈焰與獠牙 / 釣魚 / 刨冰 / 除雪 / 妙趣 四週輪替取最近一場）
         const rotatingCasualPool = [
+          {
+            zh: "雪原貿易站",
+            en: "Tundra Trading Station",
+            tagZh: "W2 週一輪替",
+            tagEn: "W2 Mon Rotation",
+            ...getNextCycleOccurrence(2, 0),
+          },
+          {
+            zh: "烈焰與獠牙",
+            en: "Flame & Fang",
+            tagZh: "W2/W4 週一輪替",
+            tagEn: "W2/W4 Mon Rotation",
+            ...getNextCycleOccurrence(2, 0),
+          },
+          {
+            zh: "烈焰與獠牙",
+            en: "Flame & Fang",
+            tagZh: "W2/W4 週一輪替",
+            tagEn: "W2/W4 Mon Rotation",
+            ...getNextCycleOccurrence(4, 0),
+          },
           {
             zh: "釣魚錦標賽",
             en: "Fishing Tournament",
@@ -2378,46 +2268,6 @@
           ? `<span>Cycle: Week ${cycle.weekIndex} · ${cycle.enName}</span>`
           : `<span>四週循環：第 ${cycle.weekIndex} 週 · ${cycle.zhName}</span>`;
 
-        const tipsContainer = document.getElementById("detail-tactical-tips");
-        const notesDict = isEn
-          ? appConfig.dayNotesEn || DEFAULT_CONFIG.dayNotesEn
-          : appConfig.dayNotes || DEFAULT_CONFIG.dayNotes;
-        const customDayNotes = (notesDict && notesDict[selectedDateStr]) || [];
-        const autoTips = [...customDayNotes];
-
-        if (
-          (cycle.weekIndex === 1 || cycle.weekIndex === 3) &&
-          cycle.dayOfWeek === 2
-        ) {
-          autoTips.push(
-            isEn
-              ? "Tomorrow (Thursday) is Troop Training day—book Minister of Education and save Training Capacity boosts for tomorrow!"
-              : "明日週四為【訓練士兵】衝分日，記得提前預約「教育部長」官職，高效訓練技能留到週四再開！",
-          );
-        }
-        if (cycle.dayOfWeek === 6) {
-          autoTips.push(
-            isEn
-              ? "Complete Agnes & Lighthouse Intel missions after Sunday UTC 08:00 without claiming, then claim on Monday for Flame & Fang points."
-              : "每週日 UTC 08:00（台灣 16:00）後可開啟艾格妮絲(Agnes)情報任務先解完暫不領獎，留待週一「烈焰與獠牙」領取。",
-          );
-        }
-
-        if (autoTips.length > 0) {
-          tipsContainer.innerHTML = `
-          <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1.5">
-            <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-              <span>⚡</span> ${isEn ? "Tactical Reminders" : "當日戰術重點提醒"}
-            </div>
-            <ul class="space-y-1 text-xs text-slate-200 list-disc list-inside leading-relaxed">
-              ${autoTips.map((tip) => `<li>${tip}</li>`).join("")}
-            </ul>
-          </div>
-        `;
-        } else {
-          tipsContainer.innerHTML = "";
-        }
-
         document.getElementById("detail-event-count").textContent = isEn
           ? `${filteredEvents.length} events`
           : `${filteredEvents.length} 項`;
@@ -2440,6 +2290,7 @@
           .map((ev) => {
             const primaryTime = displayTz === "UTC" ? ev.utcTime : ev.twTime;
             const secondaryTime = displayTz === "UTC" ? ev.twTime : ev.utcTime;
+            const hasDesc = Boolean(ev.description && ev.description.trim());
             return `
           <div class="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 p-3 space-y-1.5 transition">
             <div class="flex items-start justify-between gap-2">
@@ -2453,9 +2304,11 @@
                 <div class="text-[10px] font-mono text-slate-500">${secondaryTime}</div>
               </div>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed pt-1 border-t border-slate-800/80">
-              ${ev.description}
-            </p>
+            ${
+              hasDesc
+                ? `<p class="text-xs text-slate-300 leading-relaxed pt-1 border-t border-slate-800/80">${ev.description}</p>`
+                : ""
+            }
           </div>
         `;
           })
