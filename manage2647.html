@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RGN #2647</title>
+  <title>RGN #2647 管理員後台</title>
   <link rel="icon" href="https://i.ibb.co/XkJvYtym/wos.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -397,7 +397,6 @@
   <!-- ==================== Firebase Firestore SDK (已內嵌 RGN #2647 專案金鑰) ==================== -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const EMBEDDED_FIREBASE_CONFIG = {
@@ -418,10 +417,7 @@
 
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_FIREBASE_CONFIG);
-        const auth = getAuth(app);
         fbDb = getFirestore(app);
-
-        await signInAnonymously(auth);
 
         isCloudReady = true;
         if (loginBadge) {
@@ -515,15 +511,15 @@
       { id: 'sys-as', title: '聯盟大作戰 (AS)', enTitle: 'Alliance Showdown', category: 'major', ruleText: '四週循環 · 第 2 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
       { id: 'sys-koi', title: '凍土之王', enTitle: 'King of Icefield', category: 'major', ruleText: '四週循環 · 第 3 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
       { id: 'sys-am', title: '聯盟總動員 (AM)', enTitle: 'Alliance Mobilization', category: 'major', ruleText: '四週循環 · 第 4 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
-      { id: 'sys-bear', title: '巨熊行動 (獵熊)', enTitle: 'Bear Hunt', category: 'bear', ruleText: '每 48 小時循環（每兩天一次）', utcTime: 'UTC 14:00 熊2 / 14:45 熊1', twTime: '台灣 22:00 熊2 / 22:45 熊1', description: '' },
+      { id: 'sys-bear', title: '獵熊', enTitle: 'Bear Hunt', category: 'bear', ruleText: '每 48 小時循環（每兩天一次）', utcTime: 'UTC 14:00 熊2 / 14:45 熊1', twTime: '台灣 22:00 熊2 / 22:45 熊1', description: '' },
       { id: 'sys-ac', title: '聯盟爭霸賽', enTitle: 'Alliance Championship', category: 'war', ruleText: '每週固定（週一～週二報名，週五發獎）', utcTime: '週五 UTC 12:00 發放獎勵', twTime: '週五 台灣 20:00 發放獎勵', description: '' },
       { id: 'sys-fortress', title: '要塞 / 堡壘戰', enTitle: 'Stronghold / Fortress', category: 'war', ruleText: '每週固定 · 週五', utcTime: 'UTC 09:00 / 13:00 / 14:00', twTime: '台灣 17:00 / 21:00 / 22:00', description: '' },
       { id: 'sys-hoh', title: '英雄殿堂', enTitle: 'Hall of Heroes', category: 'growth', ruleText: '每週固定（週日開啟 ～ 週二結束）', utcTime: '週日 UTC 00:00 開啟', twTime: '週日 台灣 08:00 開啟', description: '' },
+      { id: 'sys-flame', title: '烈焰與獠牙', enTitle: 'Flame & Fang', category: 'growth', ruleText: '雙週輪替 · 第 1 & 3 週（週一）', utcTime: 'UTC 00:00 開啟', twTime: '台灣 08:00 開啟', description: '' },
       { id: 'sys-frostfire', title: '燃霜礦區', enTitle: 'Frostfire Mine', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二）', utcTime: '多場次報名入場', twTime: '依預約場次入場', description: '' },
       { id: 'sys-wheel', title: '幸運大轉盤', enTitle: 'Lucky Wheel', category: 'growth', ruleText: '雙週輪替 · 第 1 & 3 週（週二～週四）', utcTime: '週二～週四（週五起結束）', twTime: '週二 08:00 ～ 週五 07:59', description: '' },
       { id: 'sys-joe', title: '瘋狂喬伊', enTitle: 'Crazy Joe', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週二 & 週四）', utcTime: '週二 13:20 / 週四 14:00', twTime: '週二 21:20 / 週四 22:00', description: '' },
       { id: 'sys-castle', title: '決戰王城', enTitle: 'Sunfire Castle', category: 'war', ruleText: '雙週輪替 · 第 1 & 3 週（週六）', utcTime: 'UTC 11:00 移動 / 12:00 開戰', twTime: '台灣 19:00 移動 / 20:00 開戰', description: '' },
-      { id: 'sys-flame', title: '烈焰與獠牙', enTitle: 'Flame & Fang', category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週一）', utcTime: 'UTC 00:00 開啟', twTime: '台灣 08:00 開啟', description: '' },
       { id: 'sys-reaper', title: '英雄的使命（收割者）', enTitle: "Hero's Mission (Reaper)", category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '' },
       { id: 'sys-foundry', title: '兵工廠爭奪戰', enTitle: 'Foundry Battle', category: 'war', ruleText: '雙週輪替 · 第 2 & 4 週（週日）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '' },
       { id: 'sys-tundra-adv', title: '妙趣奇旅', enTitle: 'Tundra Adventure', category: 'growth', ruleText: '四週專屬 · 第 1 週（週五～週日）', utcTime: '週五開啟 ～ 週日結束', twTime: '週五 08:00 ～ 週一 07:59', description: '' },
