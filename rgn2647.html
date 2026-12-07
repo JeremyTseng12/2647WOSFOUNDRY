@@ -754,7 +754,7 @@
         bannerAnnouncement:
           "",
         bannerAnnouncementEn:
-          "State of Power (SVS) weekend! Alliance Showdown (AS) starts Monday 12/7. Recall gathering troops after Sunday UTC 00:00 and watch for Tundra Trading Station.",
+          "",
         cycleAnchorMonday: "2026-11-30",
         bearAnchorDate: "2026-11-30",
         fortressScheduleRule: {
@@ -1604,7 +1604,7 @@
         if (w === 2) {
           events.push({
             id: `tundra-trade-${dateStr}`,
-            title: isEn ? "Tundra Trading Station" : "雪原貿易站",
+            title: isEn ? "Tundra Trade Route" : "雪原商路",
             category: "growth",
             utcTime: isEn ? "Mon – Sun (All Week)" : "週一開啟 ～ 週日結束",
             twTime: isEn
@@ -1799,7 +1799,7 @@
             });
           }
         }
-        // 6. 後台手動配置活動（過濾舊版預設雪原貿易站避免重複）
+        // 6. 後台手動配置活動（過濾舊版預設雪原商路避免重複）
         if (Array.isArray(appConfig.customEvents)) {
           appConfig.customEvents.forEach((ce) => {
             if (ce.id === "evt-tundra-trade-20261207") return;
@@ -1848,11 +1848,11 @@
         const container = document.getElementById("countdown-grid");
         const isEn = currentLang === "en";
 
-        // 1. 輪替活動（雪原貿易站 / 烈焰與獠牙 / 釣魚 / 刨冰 / 除雪 / 妙趣 四週輪替取最近一場）
+        // 1. 輪替活動（雪原商路 / 烈焰與獠牙 / 釣魚 / 刨冰 / 除雪 / 妙趣 四週輪替取最近一場）
         const rotatingCasualPool = [
           {
-            zh: "雪原貿易站",
-            en: "Tundra Trading Station",
+            zh: "雪原商路",
+            en: "Tundra Trade Route",
             tagZh: "W2 週一輪替",
             tagEn: "W2 Mon Rotation",
             ...getNextCycleOccurrence(2, 0),
