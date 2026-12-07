@@ -610,16 +610,12 @@
       </div>
     </div>
 
-    <!-- Firebase SDK (Modular v11.6.1) 雲端單次讀取 + 5分鐘快取模組 (已內嵌 RGN #2647 專案金鑰) -->
+    <!-- Firebase SDK (Modular v11.6.1) 雲端即時讀取模組 (已內嵌 RGN #2647 專案金鑰) -->
     <script type="module">
       import {
         initializeApp,
         getApps,
       } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-      import {
-        getAuth,
-        signInAnonymously,
-      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
       import {
         getFirestore,
         doc,
@@ -635,9 +631,6 @@
         appId: "1:367306959701:web:b8638ca98f159b30a01ddc",
       };
 
-      const FB_CACHE_TIME_KEY = "wos_rgn_fb_last_fetch_ts";
-      const CACHE_TTL_MS = 5 * 60 * 1000;
-
       function updateCloudBadge(status, labelKey) {
         const dot = document.getElementById("cloud-status-dot");
         const text = document.getElementById("cloud-status-text");
@@ -647,7 +640,6 @@
         const isEn = window.currentLang === "en";
         const labelMap = {
           connected: isEn ? "Cloud Synced" : "雲端已同步",
-          cached: isEn ? "Cached (5m)" : "雲端快取 (5m)",
           connecting: isEn ? "Syncing..." : "讀取中...",
           error: isEn ? "Sync Failed" : "連線失敗",
           offline: isEn ? "Local Default" : "離線預設",
@@ -656,8 +648,6 @@
 
         if (status === "connected") {
           dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
-        } else if (status === "cached") {
-          dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400";
         } else if (status === "connecting") {
           dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping";
         } else if (status === "error") {
@@ -672,27 +662,12 @@
       };
 
       async function fetchCalendarConfigOnce(forceRefresh = false) {
-        if (!forceRefresh) {
-          try {
-            const lastFetch = Number(
-              localStorage.getItem(FB_CACHE_TIME_KEY) || 0,
-            );
-            if (Date.now() - lastFetch < CACHE_TTL_MS) {
-              updateCloudBadge("cached", "cached");
-              return;
-            }
-          } catch (e) {}
-        }
-
         try {
           updateCloudBadge("connecting", "connecting");
           const app = getApps().length
             ? getApps()[0]
             : initializeApp(EMBEDDED_FIREBASE_CONFIG);
-          const auth = getAuth(app);
           const db = getFirestore(app);
-
-          await signInAnonymously(auth);
 
           const configDocRef = doc(
             db,
@@ -705,7 +680,6 @@
           );
           const snapshot = await getDoc(configDocRef);
 
-          localStorage.setItem(FB_CACHE_TIME_KEY, String(Date.now()));
           updateCloudBadge("connected", "connected");
 
           if (snapshot.exists()) {
@@ -721,7 +695,7 @@
             );
           }
         } catch (err) {
-          console.error("Firebase 單次讀取失敗:", err);
+          console.error("Firebase 讀取失敗:", err);
           updateCloudBadge("error", "error");
         }
       }
@@ -1326,88 +1300,24 @@
         const isEn = currentLang === "en";
         const events = [];
 
-        // 1. 四週主軸大活動每日主題提示（不附帶額外筆記文字）
-        const majorThemesZh = {
-          1: [
-            "SVS 備戰 D1：火晶 / 加速",
-            "SVS 備戰 D2：採集 / 轉盤 / 專家",
-            "SVS 備戰 D3：狩獵 / 碎片 / 轉盤",
-            "SVS 備戰 D4：訓練士兵 / 領主寶石",
-            "SVS 備戰 D5：寵物 / 秘銀 / 裝備",
-            "SVS 跨服決戰王城",
-            "SVS 戰後休整 / 戰地急救",
-          ],
-          2: [
-            "聯盟大作戰 D1：採集 / 火晶加速",
-            "聯盟大作戰 D2：英雄碎片 / 火晶",
-            "聯盟大作戰 D3：採集 / 領主寶石",
-            "聯盟大作戰 D4：練兵 / 寶石 / 裝備",
-            "聯盟大作戰 D5：火晶 / 加速衝刺",
-            "聯盟大作戰 D6：裝備 / 專精 / 火晶",
-            "聯盟大作戰結算日（回小盟領獎）",
-          ],
-          3: [
-            "凍土之王 D1：基礎升級 / 備戰",
-            "凍土之王 D2：幸運大轉盤 / 加速",
-            "凍土之王 D3：幸運大轉盤 / 升級",
-            "凍土之王 D4：訓練士兵",
-            "凍土之王 D5：加速衝刺",
-            "凍土之王 D6：訓練士兵 + 國戰王城",
-            "凍土之王 D7：採集衝刺",
-          ],
-          4: [
-            "聯盟總動員 D1：接取任務 / 軍備",
-            "聯盟總動員 D2：接取任務 / 軍備",
-            "聯盟總動員 D3：訓練士兵 / 任務",
-            "聯盟總動員 D4：訓練士兵 / 任務",
-            "聯盟總動員 D5：裝備 / 火晶 / 任務",
-            "聯盟總動員 D6：裝備 / 峽谷日",
-            "聯盟總動員結算 / 預約下週官職",
-          ],
+        // 1. 四週主軸大活動（純活動名稱，不附帶天數或筆記）
+        const majorNamesZh = {
+          1: "最強王國",
+          2: "聯盟大作戰",
+          3: "凍土之王",
+          4: "聯盟總動員",
         };
 
-        const majorThemesEn = {
-          1: [
-            "SVS Prep D1: Fire Crystals / Speedups",
-            "SVS Prep D2: Gather / Wheel / Experts",
-            "SVS Prep D3: Beasts / Shards / Wheel",
-            "SVS Prep D4: Troop Training / Chief Charms",
-            "SVS Prep D5: Pets / Mithril / Chief Gear",
-            "SVS Sunfire Castle Battle",
-            "SVS Recovery / Field Triage",
-          ],
-          2: [
-            "Showdown D1: Gather / FC & Speedups",
-            "Showdown D2: Hero Shards / Fire Crystals",
-            "Showdown D3: Gather / Chief Charms",
-            "Showdown D4: Troops / Charms / Gear",
-            "Showdown D5: Fire Crystals / Speedup Push",
-            "Showdown D6: Gear / Mastery / FC",
-            "Showdown Settlement (Return to Sub-Alliance)",
-          ],
-          3: [
-            "KOI D1: Upgrades / Preparation",
-            "KOI D2: Lucky Wheel / Speedups",
-            "KOI D3: Lucky Wheel / Upgrades",
-            "KOI D4: Troop Training",
-            "KOI D5: Speedup Push",
-            "KOI D6: Troop Training + Castle Battle",
-            "KOI D7: Resource Gathering",
-          ],
-          4: [
-            "Mobilization D1: Quests / Armament",
-            "Mobilization D2: Quests / Armament",
-            "Mobilization D3: Troop Training / Quests",
-            "Mobilization D4: Troop Training / Quests",
-            "Mobilization D5: Gear / Fire Crystals / Quests",
-            "Mobilization D6: Gear / Canyon Clash",
-            "Mobilization Settlement / Book Titles",
-          ],
+        const majorNamesEn = {
+          1: "State of Power",
+          2: "Alliance Showdown",
+          3: "King of Icefield",
+          4: "Alliance Mobilization",
         };
 
         events.push({
           id: `major-${dateStr}`,
-          title: isEn ? majorThemesEn[w][dow] : majorThemesZh[w][dow],
+          title: isEn ? majorNamesEn[w] : majorNamesZh[w],
           category: "major",
           utcTime: isEn ? "Reset UTC 00:00" : "UTC 00:00 換日",
           twTime: isEn ? "Reset UTC+8 08:00" : "台灣 08:00 換日",
@@ -1423,7 +1333,7 @@
           description: "",
         });
 
-        // 2. 巨熊行動 (Bear Hunt) — 每 48 小時循環
+        // 2. 獵熊 (Bear Hunt) — 每 48 小時循環
         const bearAnchor = appConfig.bearAnchorDate || WEEK1_MONDAY_ANCHOR;
         const bearDiff = diffDays(dateStr, bearAnchor);
         if (((bearDiff % 2) + 2) % 2 === 0) {
@@ -1452,7 +1362,7 @@
 
           events.push({
             id: `bear-${dateStr}`,
-            title: isEn ? "Bear Hunt" : "巨熊行動 (獵熊)",
+            title: isEn ? "Bear Hunt" : "獵熊",
             category: "bear",
             utcTime,
             twTime,
@@ -1513,22 +1423,9 @@
         }
 
         if (dow === 6 || dow === 0 || dow === 1) {
-          const stageText = isEn
-            ? dow === 6
-              ? "Opens Today"
-              : dow === 1
-                ? "Last Day (Redeem)"
-                : "Active"
-            : dow === 6
-              ? "今日開啟"
-              : dow === 1
-                ? "今日結束（記得兌換）"
-                : "進行中";
           events.push({
             id: `hoh-${dateStr}`,
-            title: isEn
-              ? `Hall of Heroes (${stageText})`
-              : `英雄殿堂 (${stageText})`,
+            title: isEn ? "Hall of Heroes" : "英雄殿堂",
             category: "growth",
             utcTime: isEn
               ? "Sun – Tue UTC 23:59"
@@ -1545,6 +1442,19 @@
 
         // 4. 雙週輪替規律 (W1 SVS & W3 KOI)
         if (w === 1 || w === 3) {
+          if (dow === 0) {
+            events.push({
+              id: `ff-${dateStr}`,
+              title: isEn ? "Flame & Fang" : "烈焰與獠牙",
+              category: "growth",
+              utcTime: isEn ? "Starts UTC 00:00" : "UTC 00:00 開啟",
+              twTime: isEn ? "Starts UTC+8 08:00" : "台灣 08:00 開啟",
+              colorClass:
+                "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+              dotColor: "bg-amber-400",
+              description: "",
+            });
+          }
           if (dow === 1) {
             events.push({
               id: `ffm-${dateStr}`,
@@ -1628,25 +1538,10 @@
 
         // 雙週輪替規律 (W2 AS & W4 AM)
         if (w === 2 || w === 4) {
-          if (dow === 0) {
-            events.push({
-              id: `ff-${dateStr}`,
-              title: isEn ? "Flame & Fang" : "烈焰與獠牙",
-              category: "growth",
-              utcTime: isEn ? "Starts UTC 00:00" : "UTC 00:00 開啟",
-              twTime: isEn ? "Starts UTC+8 08:00" : "台灣 08:00 開啟",
-              colorClass:
-                "bg-amber-500/20 text-amber-300 border border-amber-500/40",
-              dotColor: "bg-amber-400",
-              description: "",
-            });
-          }
           if (dow >= 2 && dow <= 4) {
             events.push({
               id: `hm-${dateStr}`,
-              title: isEn
-                ? `Hero's Mission (Reaper)${dow === 4 ? " [Ends Today]" : ""}`
-                : `英雄的使命（收割者）${dow === 4 ? "[今日結束]" : ""}`,
+              title: isEn ? "Hero's Mission (Reaper)" : "英雄的使命（收割者）",
               category: "growth",
               utcTime: isEn ? "Wed – Fri" : "週三開啟 ～ 週五結束",
               twTime: isEn
@@ -1693,9 +1588,7 @@
         if (w === 1 && dow >= 4 && dow <= 6) {
           events.push({
             id: `ta-${dateStr}`,
-            title: isEn
-              ? `Tundra Adventure${dow === 4 ? " [Starts Today]" : dow === 6 ? " [Ends Today]" : ""}`
-              : `妙趣奇旅 ${dow === 4 ? "[今日新增]" : dow === 6 ? "[今日結束]" : ""}`,
+            title: isEn ? "Tundra Adventure" : "妙趣奇旅",
             category: "growth",
             utcTime: isEn ? "Fri – Sun" : "週五開啟 ～ 週日結束",
             twTime: isEn
@@ -1711,9 +1604,7 @@
         if (w === 2) {
           events.push({
             id: `tundra-trade-${dateStr}`,
-            title: isEn
-              ? `Tundra Trading Station${dow === 0 ? " [Starts Today]" : dow === 6 ? " [Ends Today]" : ""}`
-              : `雪原貿易站 ${dow === 0 ? "[今日開啟]" : dow === 6 ? "[今日結束]" : ""}`,
+            title: isEn ? "Tundra Trading Station" : "雪原貿易站",
             category: "growth",
             utcTime: isEn ? "Mon – Sun (All Week)" : "週一開啟 ～ 週日結束",
             twTime: isEn
@@ -1727,9 +1618,7 @@
           if (dow >= 1 && dow <= 3) {
             events.push({
               id: `fish-${dateStr}`,
-              title: isEn
-                ? `Fishing Tournament${dow === 1 ? " [Starts Today]" : dow === 3 ? " [Ends Today]" : ""}`
-                : `釣魚錦標賽 ${dow === 1 ? "[今日開啟]" : dow === 3 ? "[今日結束]" : ""}`,
+              title: isEn ? "Fishing Tournament" : "釣魚錦標賽",
               category: "growth",
               utcTime: isEn ? "Tue – Thu" : "週二開啟 ～ 週四結束",
               twTime: isEn
@@ -1744,9 +1633,7 @@
           if (dow >= 1 && dow <= 6) {
             events.push({
               id: `theater-${dateStr}`,
-              title: isEn
-                ? `Wandering Theater${dow === 1 ? " [Starts Today]" : dow === 6 ? " [Ends Today]" : ""}`
-                : `漫游劇場 ${dow === 1 ? "[今日開啟]" : dow === 6 ? "[今日結束]" : ""}`,
+              title: isEn ? "Wandering Theater" : "漫游劇場",
               category: "growth",
               utcTime: isEn ? "Tue – Sun" : "週二開啟 ～ 週日結束",
               twTime: isEn
@@ -1776,9 +1663,7 @@
           if (dow === 1 || dow === 2) {
             events.push({
               id: `beast-${dateStr}`,
-              title: isEn
-                ? `Beast Slay${dow === 2 ? " [Ends Today]" : ""}`
-                : `清理野獸 ${dow === 2 ? "[今日結束]" : ""}`,
+              title: isEn ? "Beast Slay" : "清理野獸",
               category: "growth",
               utcTime: isEn ? "Tue – Wed" : "週二開啟 ～ 週三結束",
               twTime: isEn
@@ -1793,9 +1678,7 @@
           if (dow >= 2 && dow <= 4) {
             events.push({
               id: `dream-${dateStr}`,
-              title: isEn
-                ? `Vision of Dawn${dow === 2 ? " [Starts Today]" : dow === 4 ? " [Ends Today]" : ""}`
-                : `夢境尋憶 ${dow === 2 ? "[今日開啟]" : dow === 4 ? "[今日結束]" : ""}`,
+              title: isEn ? "Vision of Dawn" : "夢境尋憶",
               category: "growth",
               utcTime: isEn ? "Wed – Fri" : "週三開啟 ～ 週五結束",
               twTime: isEn
@@ -1810,13 +1693,7 @@
           if (dow >= 2 && dow <= 5) {
             events.push({
               id: `shaved-${dateStr}`,
-              title: isEn
-                ? dow === 5
-                  ? "Shaved Ice Workshop [Shop Ends]"
-                  : "Shaved Ice Workshop"
-                : dow === 5
-                  ? "刨冰工坊 [商店今日結束]"
-                  : "刨冰工坊",
+              title: isEn ? "Shaved Ice Workshop" : "刨冰工坊",
               category: "growth",
               utcTime: isEn
                 ? "Wed – Fri (Shop thru Sat)"
@@ -1846,9 +1723,7 @@
           if (dow === 5 || dow === 6) {
             events.push({
               id: `brawl-${dateStr}`,
-              title: isEn
-                ? `Wild Brawl${dow === 6 ? " [Ends Today]" : " [Weekend]"}`
-                : `歡樂大亂鬥 ${dow === 6 ? "[今日結束]" : "[國戰週末開啟]"}`,
+              title: isEn ? "Wild Brawl" : "歡樂大亂鬥",
               category: "war",
               utcTime: isEn
                 ? "Sat – Sun (Shop thru Mon)"
@@ -1868,9 +1743,7 @@
           if (dow >= 1 && dow <= 3) {
             events.push({
               id: `snow-${dateStr}`,
-              title: isEn
-                ? `Snowbusters${dow === 1 ? " [Starts Today]" : dow === 3 ? " [Ends Today]" : ""}`
-                : `除雪小隊 ${dow === 1 ? "[今日開啟]" : dow === 3 ? "[今日結束]" : ""}`,
+              title: isEn ? "Snowbusters" : "除雪小隊",
               category: "growth",
               utcTime: isEn ? "Tue – Thu" : "週二開啟 ～ 週四結束",
               twTime: isEn
@@ -1883,9 +1756,7 @@
             });
             events.push({
               id: `dawn-${dateStr}`,
-              title: isEn
-                ? `Vision of Dawn${dow === 3 ? " [Ends Today]" : ""}`
-                : `黎明的願景 ${dow === 3 ? "[今日結束]" : ""}`,
+              title: isEn ? "Vision of Dawn" : "黎明的願景",
               category: "growth",
               utcTime: isEn ? "Tue – Thu" : "週二開啟 ～ 週四結束",
               twTime: isEn
@@ -1989,16 +1860,16 @@
           {
             zh: "烈焰與獠牙",
             en: "Flame & Fang",
-            tagZh: "W2/W4 週一輪替",
-            tagEn: "W2/W4 Mon Rotation",
-            ...getNextCycleOccurrence(2, 0),
+            tagZh: "W1/W3 週一輪替",
+            tagEn: "W1/W3 Mon Rotation",
+            ...getNextCycleOccurrence(1, 0),
           },
           {
             zh: "烈焰與獠牙",
             en: "Flame & Fang",
-            tagZh: "W2/W4 週一輪替",
-            tagEn: "W2/W4 Mon Rotation",
-            ...getNextCycleOccurrence(4, 0),
+            tagZh: "W1/W3 週一輪替",
+            tagEn: "W1/W3 Mon Rotation",
+            ...getNextCycleOccurrence(3, 0),
           },
           {
             zh: "釣魚錦標賽",
@@ -2316,6 +2187,7 @@
       }
 
       function renderBanner() {
+        const bannerBox = document.getElementById("alliance-banner");
         const todayCycle = getCycleInfo(ANCHOR_TODAY_STR);
         const isEn = currentLang === "en";
         document.getElementById("banner-week-badge").textContent = isEn
@@ -2323,10 +2195,19 @@
           : `目前週期：第 ${todayCycle.weekIndex} 週【${todayCycle.zhName}】`;
 
         const rawMsg =
-          appConfig.bannerAnnouncement || DEFAULT_CONFIG.bannerAnnouncement;
-        document.getElementById("banner-message").textContent = isEn
+          appConfig.bannerAnnouncement !== undefined
+            ? appConfig.bannerAnnouncement
+            : DEFAULT_CONFIG.bannerAnnouncement;
+        const displayMsg = isEn
           ? translateDynamicText(rawMsg, appConfig.bannerAnnouncementEn)
           : rawMsg;
+
+        if (!displayMsg || !displayMsg.trim()) {
+          bannerBox.classList.add("hidden");
+        } else {
+          bannerBox.classList.remove("hidden");
+          document.getElementById("banner-message").textContent = displayMsg;
+        }
       }
 
       function updateTzUI() {
