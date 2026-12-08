@@ -505,7 +505,7 @@
       '由管理員後台新增之活動排程。'
     ]);
 
-    // 系統所有固定規律活動總表（已對齊最新週期與清空預設筆記）
+    // 系統所有固定規律活動總表（已移除漫游劇場，並同步為雪原商路）
     const MASTER_RECURRING_EVENTS = [
       { id: 'sys-svs', title: '最強王國 (SVS)', enTitle: 'State of Power (SVS)', category: 'major', ruleText: '四週循環 · 第 1 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
       { id: 'sys-as', title: '聯盟大作戰 (AS)', enTitle: 'Alliance Showdown', category: 'major', ruleText: '四週循環 · 第 2 週（週一～週日）', utcTime: 'UTC 00:00 換日', twTime: '台灣 08:00 換日', description: '' },
@@ -523,9 +523,8 @@
       { id: 'sys-reaper', title: '英雄的使命（收割者）', enTitle: "Hero's Mission (Reaper)", category: 'growth', ruleText: '雙週輪替 · 第 2 & 4 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '' },
       { id: 'sys-foundry', title: '兵工廠爭奪戰', enTitle: 'Foundry Battle', category: 'war', ruleText: '雙週輪替 · 第 2 & 4 週（週日）', utcTime: 'UTC 14:00 開戰', twTime: '台灣 22:00 開戰', description: '' },
       { id: 'sys-tundra-adv', title: '妙趣奇旅', enTitle: 'Tundra Adventure', category: 'growth', ruleText: '四週專屬 · 第 1 週（週五～週日）', utcTime: '週五開啟 ～ 週日結束', twTime: '週五 08:00 ～ 週一 07:59', description: '' },
-      { id: 'sys-tundra-trade', title: '雪原貿易站', enTitle: 'Tundra Trading Station', category: 'growth', ruleText: '四週專屬 · 第 2 週（週一～週日）', utcTime: '週一開啟 ～ 週日結束', twTime: '週一 08:00 ～ 下週一 07:59', description: '' },
+      { id: 'sys-tundra-trade', title: '雪原商路', enTitle: 'Tundra Trade Route', category: 'growth', ruleText: '四週專屬 · 第 2 週（週一～週日）', utcTime: '週一開啟 ～ 週日結束', twTime: '週一 08:00 ～ 下週一 07:59', description: '' },
       { id: 'sys-fishing', title: '釣魚錦標賽', enTitle: 'Fishing Tournament', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週四）', utcTime: '週二開啟 ～ 週四結束', twTime: '週二 08:00 ～ 週五 07:59', description: '' },
-      { id: 'sys-theater', title: '漫游劇場', enTitle: 'Wandering Theater', category: 'growth', ruleText: '四週專屬 · 第 2 週（週二～週日）', utcTime: '週二開啟 ～ 週日結束', twTime: '週二 08:00 ～ 週一 07:59', description: '' },
       { id: 'sys-dream', title: '夢境尋憶', enTitle: 'Dreamscape', category: 'growth', ruleText: '四週專屬 · 第 3 週（週三～週五）', utcTime: '週三開啟 ～ 週五結束', twTime: '週三 08:00 ～ 週六 07:59', description: '' },
       { id: 'sys-shaved', title: '刨冰工坊', enTitle: 'Shaved Ice Workshop', category: 'growth', ruleText: '四週專屬 · 第 3 週（週三～週五，商店至週六）', utcTime: '週三～週五（商店至週六）', twTime: '商店至週日 07:59 結束', description: '' },
       { id: 'sys-brawl', title: '歡樂大亂鬥', enTitle: 'Wild Brawl', category: 'war', ruleText: '四週專屬 · 第 3 週（週六～週日）', utcTime: '週六～週日（商店至下週一）', twTime: '週六 08:00 ～ 週一 07:59', description: '' },
@@ -571,15 +570,13 @@
     }
 
     function loadLocalCalendarConfig() {
-      const defaultZhBanner = '本週為【最強王國 SVS】備戰週末！12/7 (週一) 起進入【聯盟大作戰 AS】，請注意週日 UTC 00:00 後讓採集部隊回城，並留意雪原貿易站開啟時間。';
-      const defaultEnBanner = 'State of Power (SVS) weekend! Alliance Showdown (AS) starts Monday 12/7. Recall gathering troops after Sunday UTC 00:00 and watch for Tundra Trading Station.';
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            bannerAnnouncement: parsed.bannerAnnouncement !== undefined ? parsed.bannerAnnouncement : defaultZhBanner,
-            bannerAnnouncementEn: parsed.bannerAnnouncementEn !== undefined ? parsed.bannerAnnouncementEn : defaultEnBanner,
+            bannerAnnouncement: parsed.bannerAnnouncement !== undefined ? parsed.bannerAnnouncement : '',
+            bannerAnnouncementEn: parsed.bannerAnnouncementEn !== undefined ? parsed.bannerAnnouncementEn : '',
             cycleAnchorMonday: parsed.cycleAnchorMonday || '2026-11-30',
             bearAnchorDate: parsed.bearAnchorDate || '2026-11-30',
             fortressScheduleRule: parsed.fortressScheduleRule || {
@@ -595,8 +592,8 @@
         }
       } catch (e) {}
       return {
-        bannerAnnouncement: defaultZhBanner,
-        bannerAnnouncementEn: defaultEnBanner,
+        bannerAnnouncement: '',
+        bannerAnnouncementEn: '',
         cycleAnchorMonday: '2026-11-30',
         bearAnchorDate: '2026-11-30',
         fortressScheduleRule: {
