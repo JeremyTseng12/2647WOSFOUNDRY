@@ -751,10 +751,8 @@
       const DEFAULT_CONFIG = {
         version: "1.0.7",
         updatedAt: "2026-12-06T12:40:00Z",
-        bannerAnnouncement:
-          "",
-        bannerAnnouncementEn:
-          "",
+        bannerAnnouncement: "",
+        bannerAnnouncementEn: "",
         cycleAnchorMonday: "2026-11-30",
         bearAnchorDate: "2026-11-30",
         fortressScheduleRule: {
@@ -792,6 +790,7 @@
       ]);
       const AUTO_EN_TITLE_MAP = {
         雪原商路: "Tundra Trade Route",
+        雪原貿易站: "Tundra Trading Station",
         釣魚錦標賽: "Fishing Tournament",
         冰封的寶藏: "Frosty Fortune",
         幸運大轉盤: "Lucky Wheel",
@@ -802,8 +801,6 @@
         米婭的占卜屋: "Mia's Fortune Hut",
         最強王國: "State of Power (SvS)",
         妙趣奇旅: "Tundra Adventure",
-        漫游劇場: "Wandering Theater",
-        漫遊劇場: "Wandering Theater",
         刨冰工坊: "Shaved Ice Workshop",
         英雄殿堂: "Hall of Heroes",
         巨熊行動: "Bear Hunt",
@@ -819,9 +816,6 @@
         if (enText) return enText;
         if (!zhText) return "";
         if (AUTO_EN_TITLE_MAP[zhText]) return AUTO_EN_TITLE_MAP[zhText];
-        if (zhText === DEFAULT_CONFIG.bannerAnnouncement) {
-          return DEFAULT_CONFIG.bannerAnnouncementEn;
-        }
         return zhText;
       }
 
@@ -1584,7 +1578,7 @@
           }
         }
 
-        // 5. 四週專屬活動
+        // 5. 四週專屬活動（已移除漫游劇場）
         if (w === 1 && dow >= 4 && dow <= 6) {
           events.push({
             id: `ta-${dateStr}`,
@@ -1627,21 +1621,6 @@
               colorClass:
                 "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40",
               dotColor: "bg-cyan-400",
-              description: "",
-            });
-          }
-          if (dow >= 1 && dow <= 6) {
-            events.push({
-              id: `theater-${dateStr}`,
-              title: isEn ? "Wandering Theater" : "漫游劇場",
-              category: "growth",
-              utcTime: isEn ? "Tue – Sun" : "週二開啟 ～ 週日結束",
-              twTime: isEn
-                ? "Tue 08:00 – Mon 07:59 UTC+8"
-                : "週二 08:00 ～ 週一 07:59",
-              colorClass:
-                "bg-violet-500/20 text-violet-300 border border-violet-500/40",
-              dotColor: "bg-violet-400",
               description: "",
             });
           }
@@ -1799,7 +1778,8 @@
             });
           }
         }
-        // 6. 後台手動配置活動（過濾舊版預設雪原商路避免重複）
+
+        // 6. 後台手動配置活動
         if (Array.isArray(appConfig.customEvents)) {
           appConfig.customEvents.forEach((ce) => {
             if (ce.id === "evt-tundra-trade-20261207") return;
@@ -1902,8 +1882,8 @@
         ].sort((a, b) => a.days - b.days);
         const nextCasual = rotatingCasualPool[0];
 
-        // 2. 漫游劇場（獨立一格，W2 週二開啟）
-        const nextTheater = getNextCycleOccurrence(2, 1);
+        // 2. 雪原商路（獨立一格，W2 週一開啟）
+        const nextTundraTrade = getNextCycleOccurrence(2, 0);
 
         // 3. 幸運大轉盤（W1 或 W3 週二開啟）
         const nextWheel = [
@@ -1929,11 +1909,11 @@
             color: "border-cyan-500/40 text-cyan-300",
           },
           {
-            title: isEn ? "Wandering Theater" : "漫游劇場",
-            date: nextTheater.date,
-            days: nextTheater.days,
-            tag: isEn ? "W2 Tue (6d)" : "W2 週二 (6天)",
-            color: "border-violet-500/40 text-violet-300",
+            title: isEn ? "Tundra Trade Route" : "雪原商路",
+            date: nextTundraTrade.date,
+            days: nextTundraTrade.days,
+            tag: isEn ? "W2 Mon (7d)" : "W2 週一 (7天)",
+            color: "border-amber-500/40 text-amber-300",
           },
           {
             title: isEn ? "Lucky Wheel" : "幸運大轉盤",
