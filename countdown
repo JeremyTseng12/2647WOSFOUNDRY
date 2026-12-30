@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60秒語音倒數計時器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 自訂滑桿樣式 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 0.375rem;
+            border-radius: 9999px;
+        }
+        @media (prefers-color-scheme: dark) {
+            input[type="range"]::-webkit-slider-runnable-track {
+                background: #334155;
+            }
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #3b82f6;
+            height: 1rem;
+            width: 1rem;
+            border-radius: 9999px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* 最後十秒脈衝動畫 */
+        @keyframes pulse-urgent {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-urgent {
+            animation: pulse-urgent 0.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* 進度環平滑過渡 */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-300">
+
+    <!-- 主容器卡片 -->
+    <main class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200/70 dark:border-slate-800 p-6 sm:p-8 flex flex-col items-center gap-6">
+        
+        <!-- 標題與狀態列 -->
+        <header class="w-full flex items-center justify-between">
+            <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                </svg>
+                語音倒數計時
+            </h1>
+            <span id="statusBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+                準備就緒
+            </span>
+        </header>
+
+        <!-- 圓形進度條與大字倒數 -->
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
+            <svg class="w-full h-full" viewBox="0 0 260 260">
+                <!-- 背景軌道 -->
+                <circle
+                    class="text-slate-100 dark:text-slate-800"
+                    stroke="currentColor"
+                    stroke-width="12"
+                    fill="transparent"
+                    r="116"
+                    cx="130"
+                    cy="130"
+                />
+                <!-- 動態進度條 -->
+                <circle
+                    id="progressCircle"
+                    class="progress-ring__circle text-blue-500"
+                    stroke="currentColor"
+                    stroke-width="12"
+                    stroke-linecap="round"
+                    fill="transparent"
+                    r="116"
+                    cx="130"
+                    cy="130"
+                />
+            </svg>
+            
+            <!-- 中央數字顯示區 -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center select-none">
+                <span id="timeDisplay" class="text-7xl sm:text-8xl font-extrabold tabular-nums tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
+                    60
+                </span>
+                <span id="unitLabel" class="text-sm font-medium text-slate-400 dark:text-slate-500 mt-1">
+                    秒 / 秒數語音播報
+                </span>
+            </div>
+        </div>
+
+        <!-- 不支援語音 API 的警告提示 (預設隱藏) -->
+        <div id="speechWarning" class="hidden w-full text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-center">
+            您的瀏覽器不支援語音合成功能（Web Speech API），倒數時將僅顯示畫面與結束提示音。
+        </div>
+
+        <!-- 主要控制按鈕 -->
+        <div class="w-full flex items-center justify-center gap-3">
+            <button
+                id="startPauseBtn"
+                class="flex-1 flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
+            >
+                <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+                <span id="startPauseText">開始</span>
+            </button>
+
+            <button
+                id="resetBtn"
+                class="flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-700 dark:text-slate-200 font-semibold text-base transition-all cursor-pointer"
+                aria-label="重設"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>重設</span>
+            </button>
+        </div>
+
+        <!-- 語音設定區塊 -->
+        <section class="w-full pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-4">
+            <!-- 語言切換 -->
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">語音語言</span>
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+                    <button
+                        id="langZhBtn"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm cursor-pointer"
+                    >
+                        中文 (繁)
+                    </button>
+                    <button
+                        id="langEnBtn"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                        English
+                    </button>
+                </div>
+            </div>
+
+            <!-- 語速調整 -->
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <label for="rateSlider" class="font-medium text-slate-600 dark:text-slate-300">語速</label>
+                    <span id="rateValue" class="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">1.2x</span>
+                </div>
+                <input id="rateSlider" type="range" min="0.8" max="2.0" step="0.1" value="1.2" class="w-full">
+            </div>
+
+            <!-- 音量調整 -->
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-sm">
+                    <label for="volumeSlider" class="font-medium text-slate-600 dark:text-slate-300">音量</label>
+                    <span id="volumeValue" class="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums">100%</span>
+                </div>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.1" value="1" class="w-full">
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾說明 -->
+    <p class="mt-6 text-xs text-slate-400 dark:text-slate-500 text-center">
+        提示：建議將語速設在 1.1x～1.4x，可確保每秒語音播報俐落不重疊。
+    </p>
+
+    <script>
+        // 常數與狀態定義
+        const TOTAL_SECONDS = 60;
+        const RADIUS = 116;
+        const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+        let remainingSeconds = TOTAL_SECONDS;
+        let timerId = null;
+        let isRunning = false;
+        let currentLang = 'zh-TW'; // 'zh-TW' 或 'en-US'
+        let speechRate = 1.2;      // 預設稍微加快以利每秒清楚唸完
+        let speechVolume = 1.0;
+
+        // DOM 元素取得
+        const progressCircle = document.getElementById('progressCircle');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const unitLabel = document.getElementById('unitLabel');
+        const statusBadge = document.getElementById('statusBadge');
+        const startPauseBtn = document.getElementById('startPauseBtn');
+        const startPauseText = document.getElementById('startPauseText');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const resetBtn = document.getElementById('resetBtn');
+        const langZhBtn = document.getElementById('langZhBtn');
+        const langEnBtn = document.getElementById('langEnBtn');
+        const rateSlider = document.getElementById('rateSlider');
+        const rateValue = document.getElementById('rateValue');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const speechWarning = document.getElementById('speechWarning');
+
+        // 檢查瀏覽器是否支援 Web Speech API
+        const hasSpeechSupport = 'speechSynthesis' in window;
+        if (!hasSpeechSupport) {
+            speechWarning.classList.remove('hidden');
+        }
+
+        // 初始化圓形進度條
+        progressCircle.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
+        progressCircle.style.strokeDashoffset = 0;
+
+        // Web Audio API 用於倒數結束時的清脆提示音
+        let audioCtx = null;
+        function playEndBeep() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                // 播放兩聲輕快的提醒音效
+                [0, 0.22].forEach((offset, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(idx === 0 ? 880 : 1046.5, now + offset);
+                    gain.gain.setValueAtTime(0.001, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.25 * speechVolume + 0.001, now + offset + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.36);
+                });
+            } catch (err) {
+                console.warn('無法播放提示音:', err);
+            }
+        }
+
+        // 語音播報函式
+        function speak(text, isUrgent = false) {
+            if (!hasSpeechSupport || speechVolume <= 0) return;
+
+            // 先取消前一個尚未唸完的語音，避免秒數堆積延遲
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentLang;
+            utterance.rate = speechRate;
+            utterance.volume = speechVolume;
+            // 最後 10 秒稍微提高音調加強提醒
+            utterance.pitch = isUrgent ? 1.15 : 1.0;
+
+            // 嘗試匹配對應語言的語音包
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                const matchedVoice = voices.find(v => v.lang.replace('_', '-') === currentLang)
+                    || voices.find(v => v.lang.startsWith(currentLang.slice(0, 2)));
+                if (matchedVoice) {
+                    utterance.voice = matchedVoice;
+                }
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 更新畫面 UI
+        function updateUI() {
+            timeDisplay.textContent = remainingSeconds;
+
+            // 計算進度環偏移量
+            const progress = remainingSeconds / TOTAL_SECONDS;
+            const offset = CIRCUMFERENCE * (1 - progress);
+            progressCircle.style.strokeDashoffset = offset;
+
+            // 最後 10 秒視覺變化（紅色警示 + 脈衝動畫）
+            const isLastTen = remainingSeconds <= 10 && remainingSeconds > 0;
+            const isFinished = remainingSeconds === 0;
+
+            if (isLastTen || isFinished) {
+                progressCircle.classList.remove('text-blue-500');
+                progressCircle.classList.add('text-red-500');
+                timeDisplay.classList.remove('text-slate-900', 'dark:text-white');
+                timeDisplay.classList.add('text-red-600', 'dark:text-red-400');
+            } else {
+                progressCircle.classList.remove('text-red-500');
+                progressCircle.classList.add('text-blue-500');
+                timeDisplay.classList.remove('text-red-600', 'dark:text-red-400');
+                timeDisplay.classList.add('text-slate-900', 'dark:text-white');
+            }
+
+            if (isLastTen && isRunning) {
+                timeDisplay.classList.add('animate-urgent');
+            } else {
+                timeDisplay.classList.remove('animate-urgent');
+            }
+
+            // 更新狀態標籤
+            if (isFinished) {
+                statusBadge.textContent = currentLang === 'zh-TW' ? '時間到' : 'Time Up';
+                statusBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-300 transition-colors';
+            } else if (isRunning) {
+                statusBadge.textContent = isLastTen
+                    ? (currentLang === 'zh-TW' ? '最後衝刺' : 'Final 10s')
+                    : (currentLang === 'zh-TW' ? '倒數中' : 'Running');
+                statusBadge.className = isLastTen
+                    ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-300 transition-colors'
+                    : 'text-xs font-medium px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 transition-colors';
+            } else if (remainingSeconds < TOTAL_SECONDS) {
+                statusBadge.textContent = currentLang === 'zh-TW' ? '已暫停' : 'Paused';
+                statusBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 transition-colors';
+            } else {
+                statusBadge.textContent = currentLang === 'zh-TW' ? '準備就緒' : 'Ready';
+                statusBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors';
+            }
+
+            // 更新開始/暫停按鈕文字與圖示
+            if (isRunning) {
+                startPauseText.textContent = currentLang === 'zh-TW' ? '暫停' : 'Pause';
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                startPauseText.textContent = remainingSeconds === 0
+                    ? (currentLang === 'zh-TW' ? '再來一次' : 'Restart')
+                    : (remainingSeconds < TOTAL_SECONDS
+                        ? (currentLang === 'zh-TW' ? '繼續' : 'Resume')
+                        : (currentLang === 'zh-TW' ? '開始' : 'Start'));
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        }
+
+        // 每秒執行的倒數邏輯
+        function tick() {
+            remainingSeconds -= 1;
+            updateUI();
+
+            if (remainingSeconds > 0) {
+                const isUrgent = remainingSeconds <= 10;
+                speak(String(remainingSeconds), isUrgent);
+            } else {
+                // 倒數結束
+                stopTimer();
+                playEndBeep();
+                const doneText = currentLang === 'zh-TW' ? '時間到' : "Time's up";
+                // 稍微延遲讓提示音與語音錯開
+                setTimeout(() => speak(doneText, true), 250);
+            }
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            if (remainingSeconds === 0) {
+                remainingSeconds = TOTAL_SECONDS;
+            }
+            isRunning = true;
+            updateUI();
+
+            // 開始時立刻播報當下秒數
+            speak(String(remainingSeconds), remainingSeconds <= 10);
+
+            // 設定每秒觸發
+            timerId = setInterval(tick, 1000);
+        }
+
+        function stopTimer() {
+            isRunning = false;
+            if (timerId !== null) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+            updateUI();
+        }
+
+        function resetTimer() {
+            stopTimer();
+            if (hasSpeechSupport) {
+                window.speechSynthesis.cancel();
+            }
+            remainingSeconds = TOTAL_SECONDS;
+            updateUI();
+        }
+
+        // 切換語言
+        function setLanguage(lang) {
+            currentLang = lang;
+            if (lang === 'zh-TW') {
+                langZhBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm cursor-pointer';
+                langEnBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer';
+                unitLabel.textContent = '秒 / 秒數語音播報';
+            } else {
+                langEnBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm cursor-pointer';
+                langZhBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer';
+                unitLabel.textContent = 'SEC / VOICE COUNTDOWN';
+            }
+            updateUI();
+        }
+
+        // 事件監聽綁定
+        startPauseBtn.addEventListener('click', () => {
+            if (isRunning) {
+                stopTimer();
+                if (hasSpeechSupport) window.speechSynthesis.cancel();
+            } else {
+                startTimer();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetTimer);
+
+        langZhBtn.addEventListener('click', () => setLanguage('zh-TW'));
+        langEnBtn.addEventListener('click', () => setLanguage('en-US'));
+
+        rateSlider.addEventListener('input', (e) => {
+            speechRate = parseFloat(e.target.value);
+            rateValue.textContent = `${speechRate.toFixed(1)}x`;
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            speechVolume = parseFloat(e.target.value);
+            volumeValue.textContent = `${Math.round(speechVolume * 100)}%`;
+        });
+
+        // 部分瀏覽器需要提前觸發 getVoices() 載入語音清單
+        if (hasSpeechSupport && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        // 初始渲染
+        updateUI();
+    </script>
+</body>
+</html>
